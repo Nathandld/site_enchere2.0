@@ -16,16 +16,21 @@ const USERS = [
 let ARTICLES = []; // Les articles créés seront stockés ici temporairement
 let articleIdCounter = 1;
 
-// --- CONFIGURATION EXPRESS ---
-app.use(express.json()); 
 
 // Configuration des sessions (pour le suivi de l'utilisateur)
 app.use(session({
     secret: 'une_phrase_secrete_tres_longue_pour_le_prof',
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 }
+    cookie: { 
+        httpOnly: true, 
+        secure: false, // ⬅️ CECI EST LA CLÉ : Autorise l'envoi du cookie sur HTTP (localhost)
+        maxAge: 1000 * 60 * 60 
+    }
 }));
+
+// --- CONFIGURATION EXPRESS ---
+app.use(express.json()); 
 
 // ---------------------------------------------------------------------
 // VOS MIDDLEWARES DE SÉCURITÉ VIENNENT ICI
