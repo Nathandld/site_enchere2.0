@@ -1,3 +1,9 @@
+Lien de la vidéo : la base de l'API
+https://www.youtube.com/watch?v=ECufXDxVEbc
+
+Lien Github youssef : 
+https://github.com/YouDgn/Web-debut.git
+
 # API Enchères - Projet Web2
 
 API REST pour un site d'enchères développé avec Node.js, Express et SQLite.
