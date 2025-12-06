@@ -1,111 +1,47 @@
 // src/controllers/auth.controller.js
-const db = require('../config/database');
-const jwt = require('jsonwebtoken');
-const { comparePassword } = require('../utils/hash');
 
-// Fonction utilitaire pour générer l'Access Token (court, ex: 15 min)
-function generateAccessToken(user) {
-  return jwt.sign(
-    { id: user.id, username: user.username, email: user.email },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.ACCESS_TOKEN_LIFE || '15m' }
-  );
-}
+const authService = require('../services/auth.service');
+const { isValidEmail } = require('../utils/validators');
 
 /**
- * Connexion utilisateur
+ * Connexion utilisateur : Appelle le service pour l'authentification et la génération de tokens
  */
 async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email et mot de passe requis' });
+    // 1. Validation de base (Reste dans le contrôleur ou middleware de validation)
+    if (!email || !password || !isValidEmail(email)) {
+      return res.status(400).json({ error: 'Email ou mot de passe invalide' });
     }
 
-    const user = await db.getAsync('SELECT * FROM users WHERE email = ?', [email]);
-    if (!user) return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
+    // 2. Appel au service (Toute la logique métier est là)
+    const result = await authService.authenticateUser(email, password);
 
-    const isPasswordValid = await comparePassword(password, user.password);
-    if (!isPasswordValid) return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
-
-    // 1. Générer l'Access Token (Court)
-    const accessToken = generateAccessToken(user);
-
-    // 2. Générer le Refresh Token (Long)
-    const refreshToken = jwt.sign(
-      { id: user.id },
-      process.env.REFRESH_TOKEN_SECRET, // Assure-toi d'avoir cette variable dans .env
-      { expiresIn: process.env.REFRESH_TOKEN_LIFE || '7d' }
-    );
-
-    // 3. Stocker le Refresh Token en BDD
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7); // +7 jours
-
-    await db.runAsync(
-      'INSERT INTO refresh_tokens (token, user_id, expires_at) VALUES (?, ?, ?)',
-      [refreshToken, user.id, expiresAt.toISOString()]
-    );
-
+    // 3. Réponse HTTP
     res.json({
       message: 'Connexion réussie',
-      accessToken,
-      refreshToken,
-      user: { id: user.id, username: user.username, email: user.email }
+      accessToken: result.accessToken,
+      refreshToken: result.refreshToken,
+      user: result.user
     });
 
   } catch (error) {
-    next(error);
-  }
-}
-
-/**
- * Rafraîchir le token (Appelé quand l'access token est périmé)
- */
-async function refreshToken(req, res, next) {
-  try {
-    const { token } = req.body; // Le client envoie le refresh token
-
-    if (!token) return res.status(401).json({ error: 'Refresh Token requis' });
-
-    // 1. Vérifier si le token existe en base (Whitelist)
-    const storedToken = await db.getAsync('SELECT * FROM refresh_tokens WHERE token = ?', [token]);
-    if (!storedToken) {
-      return res.status(403).json({ error: 'Refresh Token invalide ou révoqué' });
+    // Gestion des erreurs spécifiques du service
+    if (error.message.includes('incorrect')) {
+      return res.status(401).json({ error: error.message });
     }
-
-    // 2. Vérifier la validité cryptographique (Date + Signature)
-    jwt.verify(token, process.env.REFRESH_TOKEN_SECRET, (err, userPayload) => {
-      if (err) return res.status(403).json({ error: 'Refresh Token expiré' });
-
-      // 3. Générer un NOUVEAU Access Token
-      // On utilise les infos stockées ou on peut refaire un appel BDD pour être sûr des rôles
-      const newAccessToken = generateAccessToken({ 
-        id: userPayload.id, 
-        username: 'Utilisateur', // Idéalement, refaire un SELECT user ici pour avoir le username à jour
-        email: 'email@test.com' 
-      });
-
-      res.json({ accessToken: newAccessToken });
-    });
-
-  } catch (error) {
-    next(error);
+    next(error); // Passe les autres erreurs au middleware d'erreur global
   }
 }
 
 /**
- * Déconnexion (Supprime le refresh token de la base)
+ * Déconnexion : Appelle le service pour révoquer le refresh token
  */
 async function logout(req, res, next) {
   try {
-    const { token } = req.body; // On a besoin du refresh token pour savoir quoi supprimer
-    
-    if (token) {
-      await db.runAsync('DELETE FROM refresh_tokens WHERE token = ?', [token]);
-    }
-    
+    const { token } = req.body;
+    await authService.revokeRefreshToken(token);
     res.json({ message: 'Déconnexion réussie' });
   } catch (error) {
     next(error);
@@ -113,24 +49,48 @@ async function logout(req, res, next) {
 }
 
 /**
- * Récupérer les infos de l'utilisateur connecté
+ * Rafraîchissement de token
  */
-async function getProfile(req, res, next) {
+async function refreshToken(req, res, next) {
   try {
-    const user = await db.getAsync(
-      'SELECT id, username, email, created_at FROM users WHERE id = ?',
-      [req.user.id]
-    );
-    if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
-    res.json({ user });
+    const { token } = req.body;
+
+    if (!token) {
+      return res.status(401).json({ error: 'Refresh Token manquant' });
+    }
+
+    // Appel au service pour générer le nouveau token
+    const newAccessToken = await authService.refreshAuthToken(token);
+
+    res.json({ accessToken: newAccessToken });
+
   } catch (error) {
+    if (error.message.includes('invalide') || error.message.includes('expiré')) {
+      return res.status(403).json({ error: error.message });
+    }
     next(error);
   }
+}
+
+/**
+ * Profil utilisateur
+ */
+async function getProfile(req, res, next) {
+    try {
+      // Le middleware d'authentification a mis l'ID dans req.user.id
+      const user = await authService.getUserProfile(req.user.id);
+      res.json({ user });
+    } catch (error) {
+      if (error.message.includes('non trouvé')) {
+        return res.status(404).json({ error: error.message });
+      }
+      next(error);
+    }
 }
 
 module.exports = {
   login,
   logout,
-  refreshToken, // N'oublie pas de l'exporter !
+  refreshToken,
   getProfile
 };
