@@ -1,0 +1,99 @@
+// src/services/articles.service.js
+const db = require('../config/database');
+const { validateArticle, escapeHtml } = require('../utils/validators');
+
+/**
+ * Créer un nouvel article
+ */
+async function createArticle(data, userId) {
+  // 1. Validation
+  const validation = validateArticle(data);
+  if (!validation.isValid) {
+    throw new Error('Données invalides: ' + validation.errors.join(', '));
+  }
+
+  // 2. Nettoyage XSS (Sécurité)
+  const cleanTitle = escapeHtml(data.title.trim());
+  const cleanDescription = escapeHtml(data.description.trim());
+
+  // 3. Insertion en base
+  const result = await db.runAsync(
+    'INSERT INTO articles (title, description, prix_depart, user_id) VALUES (?, ?, ?, ?)',
+    [cleanTitle, cleanDescription, data.prix_depart, userId]
+  );
+
+  return {
+    id: result.lastID,
+    title: cleanTitle,
+    description: cleanDescription,
+    prix_depart: data.prix_depart,
+    user_id: userId
+  };
+}
+
+/**
+ * Récupérer tous les articles (avec le nom de l'auteur)
+ */
+async function getAllArticles() {
+  return await db.allAsync(`
+    SELECT 
+      a.id, a.title, a.description, a.prix_depart, a.created_at, a.user_id,
+      u.username as author
+    FROM articles a
+    JOIN users u ON a.user_id = u.id
+    ORDER BY a.created_at DESC
+  `);
+}
+
+/**
+ * Récupérer un article par son ID
+ */
+async function getArticleById(id) {
+  const article = await db.getAsync(`
+    SELECT a.*, u.username as author
+    FROM articles a
+    JOIN users u ON a.user_id = u.id
+    WHERE a.id = ?
+  `, [id]);
+
+  if (!article) {
+    throw new Error('Article non trouvé');
+  }
+  return article;
+}
+
+/**
+ * Récupérer les articles d'un utilisateur spécifique
+ */
+async function getMyArticles(userId) {
+  return await db.allAsync(
+    'SELECT * FROM articles WHERE user_id = ? ORDER BY created_at DESC',
+    [userId]
+  );
+}
+
+/**
+ * Supprimer un article (si on est le propriétaire)
+ */
+async function deleteArticle(id, userId) {
+  // Vérifier l'existence et la propriété
+  const article = await db.getAsync('SELECT * FROM articles WHERE id = ?', [id]);
+
+  if (!article) {
+    throw new Error('Article non trouvé');
+  }
+  
+  if (article.user_id !== userId) {
+    throw new Error('Non autorisé : vous n\'êtes pas le propriétaire');
+  }
+
+  await db.runAsync('DELETE FROM articles WHERE id = ?', [id]);
+}
+
+module.exports = {
+  createArticle,
+  getAllArticles,
+  getArticleById,
+  getMyArticles,
+  deleteArticle
+};

@@ -91,9 +91,11 @@ async function login() {
 
     const data = await response.json();
     showApiResponse(data);
+    console.log('🔍 Réponse du serveur :', data);
 
     if (response.ok) {
       authToken = data.accessToken;
+      localStorage.setItem('refreshToken', data.refreshToken); // On sauvegarde le refresh token
       currentUser = data.user;
 
       document.getElementById('userName').textContent = currentUser.username;
