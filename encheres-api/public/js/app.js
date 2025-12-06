@@ -93,7 +93,7 @@ async function login() {
     showApiResponse(data);
 
     if (response.ok) {
-      authToken = data.token;
+      authToken = data.accessToken;
       currentUser = data.user;
 
       document.getElementById('userName').textContent = currentUser.username;
