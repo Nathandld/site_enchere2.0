@@ -285,3 +285,15 @@ hr {
   font-weight: bold;
   margin-left: 10px;
 }
+
+@media (max-width: 768px) {
+    .container {
+        padding: 10px; 
+    }
+    .stats {
+        grid-template-columns: 1fr; 
+    }
+    .card, .article-item {
+        width: 100%;
+    }
+}
