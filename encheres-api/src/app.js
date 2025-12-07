@@ -4,6 +4,7 @@ const path = require('path');
 const authRoutes = require('./routes/auth.routes');
 const articlesRoutes = require('./routes/articles.routes');
 const imagesRoutes = require('./routes/images.routes');
+const statsRoutes = require('./routes/stats.routes');
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
@@ -21,6 +22,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.use('/api/auth', authRoutes);
 app.use('/api/articles', articlesRoutes);
 app.use('/api/images', imagesRoutes);
+app.use('/api/stats', statsRoutes);
 
 // Route de test
 app.get('/api', (req, res) => {

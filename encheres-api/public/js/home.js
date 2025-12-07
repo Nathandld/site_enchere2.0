@@ -11,6 +11,7 @@ let currentCategory = 'all'; // MODIFIÉ : 0€ par défaut
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', async () => {
+  updateStats();
   updateWalletDisplay();
   await loadArticles();
   setupEventListeners();
@@ -19,6 +20,44 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ==========================================
 // CHARGEMENT DES ARTICLES
 // ==========================================
+
+/**
+ * Récupère les statistiques agrégées (total articles, total images, etc.)
+ */
+async function updateStats() {
+    // Si le token n'est pas chargé (ex: première visite après redémarrage)
+    const token = localStorage.getItem('authToken');
+    if (!token) {
+        // Rediriger si la session n'est pas chargée (gestion par home.js)
+        window.location.href = '/index.html';
+        return;
+    }
+
+    try {
+        // On appelle la fonction fetchAuthenticated pour gérer le token et l'expiration
+        const response = await fetchAuthenticated('/stats/summary', {
+            method: 'GET'
+        });
+        
+        const data = await response.json();
+
+        if (response.ok) {
+            // Mise à jour de l'interface utilisateur avec les données du serveur
+            document.getElementById('statArticles').textContent = data.stats.totalArticles;
+            document.getElementById('statImages').textContent = data.stats.totalImages;
+            // Si tu as un emplacement pour le nombre d'utilisateurs:
+            // document.getElementById('statUsers').textContent = data.stats.totalUsers; 
+        } else {
+            showNotification(`❌ Erreur stats: ${data.error}`, 'error');
+        }
+    } catch (error) {
+        // Le catch est déclenché par fetchAuthenticated si le refresh échoue
+        showNotification(error.message, 'error'); 
+    }
+}
+
+// ... (Ajouter ici les fonctions getAllArticles, displayArticles, etc., qui seront appelées par home.js)
+
 
 async function loadArticles() {
   const grid = document.getElementById('articlesGrid');
