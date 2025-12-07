@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Granted - Mon Profil Vendeur</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="logo" onclick="window.location.href='/home.html'" style="cursor: pointer;">Granted</h1>
+      <button class="filter-btn">
+        <span>☰</span> Toutes les catégories
+      </button>
+      <div class="search-bar">
+        <input type="text" placeholder="Rechercher des articles...">
+      </div>
+    </div>
+    
+    <div class="header-right">
+      <button class="btn-create" onclick="window.location.href='/home.html'">+ Vendre</button>
+      
+      <div class="wallet-badge" onclick="window.location.href='/home.html'">
+        <span>💰</span>
+        <span id="walletAmount">50.00€</span>
+      </div>
+      
+      <button class="icon-btn active">
+        <span>👤</span>
+      </button>
+      
+      <button class="icon-btn" onclick="window.location.href='/settings.html'">
+        <span>⚙️</span>
+      </button>
+      
+      <button class="icon-btn" onclick="logout()">
+        <span>🚪</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <!-- En-tête profil -->
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <span id="avatarInitials">A</span>
+        </div>
+        <div class="profile-info">
+          <h2 id="userName">Utilisateur</h2>
+          <p id="userEmail" class="text-secondary">email@exemple.com</p>
+          <p class="text-tertiary">Membre depuis <span id="memberSince">2024</span></p>
+        </div>
+      </div>
+
+      <!-- Statistiques vendeur -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <h3 id="statArticles">0</h3>
+            <p>Articles en vente</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <h3 id="statRevenue">0.00€</h3>
+            <p>Revenus totaux</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-info">
+            <h3 id="statRating">4.7</h3>
+            <p>Note moyenne</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">👁️</div>
+          <div class="stat-info">
+            <h3 id="statViews">0</h3>
+            <p>Vues totales</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mes articles en vente -->
+      <div class="section">
+        <div class="section-header">
+          <h2>Mes articles en vente</h2>
+          <button class="btn-primary" onclick="window.location.href='/home.html'">+ Ajouter un article</button>
+        </div>
+        
+        <div class="articles-grid" id="myArticlesGrid">
+          <div class="loader">Chargement de vos articles...</div>
+        </div>
+      </div>
+
+      <!-- Historique des ventes -->
+      <div class="section">
+        <h2>Historique des ventes</h2>
+        
+        <div class="sales-history" id="salesHistory">
+          <div class="empty-state">
+            <p>Aucune vente pour le moment</p>
+            <p class="text-secondary">Vos ventes apparaîtront ici une fois que vos articles seront vendus.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Suppression Article -->
+  <div class="modal" id="modalDeleteArticle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Supprimer l'article</h2>
+        <button class="modal-close" onclick="closeModal('modalDeleteArticle')">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <p>Êtes-vous sûr de vouloir supprimer cet article ?</p>
+        <p class="text-secondary">Cette action est irréversible.</p>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalDeleteArticle')">Annuler</button>
+        <button class="btn-danger" id="btnConfirmDelete">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>
