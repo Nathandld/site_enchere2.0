@@ -268,10 +268,26 @@ async function submitArticle() {
 // WALLET
 // ==========================================
 
+function loadWalletAmount() {
+  const user = getCurrentUser();
+  if (user) {
+    const key = `wallet_${user.id}`;
+    walletAmount = parseFloat(localStorage.getItem(key)) || 0.00;
+  }
+}
+
+function saveWalletAmount() {
+  const user = getCurrentUser();
+  if (user) {
+    const key = `wallet_${user.id}`;
+    localStorage.setItem(key, walletAmount.toString());
+  }
+}
+
 function updateWalletDisplay() {
   document.getElementById('walletAmount').textContent = formatPrice(walletAmount);
   document.getElementById('walletBalance').textContent = formatPrice(walletAmount);
-  localStorage.setItem('walletAmount', walletAmount);
+  saveWalletAmount();
 }
 
 function setAmount(amount) {

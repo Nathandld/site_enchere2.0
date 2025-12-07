@@ -132,10 +132,22 @@ function initDarkMode() {
 // ==========================================
 
 function loadPaymentCards() {
-  const saved = localStorage.getItem('paymentCards');
+  const user = getCurrentUser();
+  if (!user) return;
+  
+  const key = `paymentCards_${user.id}`;
+  const saved = localStorage.getItem(key);
   paymentCards = saved ? JSON.parse(saved) : [];
   
   renderPaymentCards();
+}
+
+function savePaymentCards() {
+  const user = getCurrentUser();
+  if (!user) return;
+  
+  const key = `paymentCards_${user.id}`;
+  localStorage.setItem(key, JSON.stringify(paymentCards));
 }
 
 function renderPaymentCards() {
@@ -189,7 +201,7 @@ function addCard() {
   };
 
   paymentCards.push(card);
-  localStorage.setItem('paymentCards', JSON.stringify(paymentCards));
+  savePaymentCards();
   
   renderPaymentCards();
   closeModal('modalAddCard');
@@ -207,7 +219,7 @@ function deleteCard(index) {
   if (!confirm('Supprimer cette carte ?')) return;
   
   paymentCards.splice(index, 1);
-  localStorage.setItem('paymentCards', JSON.stringify(paymentCards));
+  savePaymentCards();
   renderPaymentCards();
   showNotification('Carte supprimée', 'success');
 }
@@ -217,10 +229,22 @@ function deleteCard(index) {
 // ==========================================
 
 function loadDeliveryAddresses() {
-  const saved = localStorage.getItem('deliveryAddresses');
+  const user = getCurrentUser();
+  if (!user) return;
+  
+  const key = `deliveryAddresses_${user.id}`;
+  const saved = localStorage.getItem(key);
   deliveryAddresses = saved ? JSON.parse(saved) : [];
   
   renderDeliveryAddresses();
+}
+
+function saveDeliveryAddresses() {
+  const user = getCurrentUser();
+  if (!user) return;
+  
+  const key = `deliveryAddresses_${user.id}`;
+  localStorage.setItem(key, JSON.stringify(deliveryAddresses));
 }
 
 function renderDeliveryAddresses() {
@@ -285,7 +309,7 @@ function addAddress() {
   };
 
   deliveryAddresses.push(address);
-  localStorage.setItem('deliveryAddresses', JSON.stringify(deliveryAddresses));
+  saveDeliveryAddresses();
   
   renderDeliveryAddresses();
   closeModal('modalAddAddress');
@@ -311,7 +335,7 @@ function deleteAddress(index) {
     deliveryAddresses[0].isDefault = true;
   }
   
-  localStorage.setItem('deliveryAddresses', JSON.stringify(deliveryAddresses));
+  saveDeliveryAddresses();
   renderDeliveryAddresses();
   showNotification('Adresse supprimée', 'success');
 }
@@ -321,7 +345,7 @@ function setDefaultAddress(index) {
     addr.isDefault = i === index;
   });
   
-  localStorage.setItem('deliveryAddresses', JSON.stringify(deliveryAddresses));
+  saveDeliveryAddresses();
   renderDeliveryAddresses();
   showNotification('Adresse par défaut mise à jour', 'success');
 }

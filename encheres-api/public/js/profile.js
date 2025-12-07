@@ -21,8 +21,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ==========================================
 
 function loadUserInfo() {
-  const user = getCurrentUser();
-  
+  const user = getCurrentUser(); // <-- DÉCLARATION ORIGINALE (Ligne 24)
+
   if (!user) {
     window.location.href = '/index.html';
     return;
@@ -31,17 +31,19 @@ function loadUserInfo() {
   // Afficher les infos
   document.getElementById('userName').textContent = user.username;
   document.getElementById('userEmail').textContent = user.email;
-  
+
   // Avatar avec initiales
   const initials = user.username.substring(0, 2).toUpperCase();
   document.getElementById('avatarInitials').textContent = initials;
-  
+
   // Date d'inscription (simulée)
   const memberSince = new Date().getFullYear();
   document.getElementById('memberSince').textContent = memberSince;
 
   // Wallet
-  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00;
+  // const user = getCurrentUser(); // <-- CETTE LIGNE DOIT ÊTRE SUPPRIMÉE (Ligne 44)
+  const walletKey = `wallet_${user.id}`; // <-- On réutilise la variable 'user' existante
+  const walletAmount = parseFloat(localStorage.getItem(walletKey)) || 0.00;
   document.getElementById('walletAmount').textContent = formatPrice(walletAmount);
 }
 
