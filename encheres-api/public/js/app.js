@@ -9,12 +9,17 @@ const API_URL = 'http://localhost:3000/api';
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', () => {
+  console.log('🔐 Page de connexion chargée');
+  
   // Si déjà connecté, rediriger vers home
-  if (localStorage.getItem('authToken')) {
+  const token = localStorage.getItem('authToken');
+  if (token) {
+    console.log('✅ Déjà connecté, redirection vers home');
     window.location.href = '/home.html';
     return;
   }
 
+  console.log('📝 Initialisation du formulaire de connexion');
   setupLoginListeners();
 });
 
@@ -53,6 +58,8 @@ async function handleLogin() {
   const email = document.getElementById('loginEmail').value.trim();
   const password = document.getElementById('loginPassword').value;
 
+  console.log('🔑 Tentative de connexion:', email);
+
   if (!email || !password) {
     showNotification('Veuillez remplir tous les champs', 'error');
     return;
@@ -63,6 +70,8 @@ async function handleLogin() {
   btn.textContent = 'Connexion...';
 
   try {
+    console.log('📡 Envoi de la requête à l\'API...');
+    
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
       headers: {
@@ -72,26 +81,33 @@ async function handleLogin() {
     });
 
     const data = await response.json();
+    console.log('📥 Réponse reçue:', data);
 
     if (response.ok) {
+      console.log('✅ Connexion réussie !');
+      
       // Sauvegarder le token et l'utilisateur
       localStorage.setItem('authToken', data.accessToken);
       localStorage.setItem('refreshToken', data.refreshToken);
       localStorage.setItem('currentUser', JSON.stringify(data.user));
 
+      console.log('💾 Données sauvegardées dans localStorage');
+
       showNotification('Connexion réussie !', 'success');
 
       // Redirection vers home après 500ms
       setTimeout(() => {
+        console.log('🔀 Redirection vers /home.html');
         window.location.href = '/home.html';
       }, 500);
 
     } else {
+      console.error('❌ Erreur de connexion:', data.error);
       showNotification(data.error || 'Email ou mot de passe incorrect', 'error');
     }
 
   } catch (error) {
-    console.error('Erreur connexion:', error);
+    console.error('❌ Erreur connexion:', error);
     showNotification('Erreur de connexion au serveur', 'error');
   } finally {
     btn.disabled = false;

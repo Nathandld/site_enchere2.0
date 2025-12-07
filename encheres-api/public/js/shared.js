@@ -1,77 +1,204 @@
 // ==========================================
-// ROUTER - Gestion de la navigation
+// FONCTIONS PARTAGÉES - API & Authentification
 // ==========================================
 
-class Router {
-  constructor() {
-    this.init();
-  }
+const API_URL = 'http://localhost:3000/api';
 
-  init() {
-    // Intercepter les clics sur les liens
-    document.addEventListener('click', (e) => {
-      if (e.target.matches('[data-link]')) {
-        e.preventDefault();
-        this.navigate(e.target.getAttribute('href'));
-      }
-    });
+// ==========================================
+// AUTHENTIFICATION
+// ==========================================
 
-    // Gestion du bouton retour
-    window.addEventListener('popstate', () => {
-      this.loadPage(window.location.pathname);
-    });
-  }
+function getAuthToken() {
+  return localStorage.getItem('authToken');
+}
 
-  navigate(path) {
-    window.history.pushState({}, '', path);
-    this.loadPage(path);
-  }
+function getCurrentUser() {
+  const user = localStorage.getItem('currentUser');
+  return user ? JSON.parse(user) : null;
+}
 
-  loadPage(path) {
-    // Vérifier l'authentification
-    const token = localStorage.getItem('authToken');
-    
-    if (!token && path !== '/index.html' && path !== '/') {
-      window.location.href = '/index.html';
-      return;
-    }
+function isAuthenticated() {
+  return !!getAuthToken();
+}
 
-    // Redirection basée sur le path
-    const pages = {
-      '/': '/home.html',
-      '/home': '/home.html',
-      '/home.html': '/home.html',
-      '/profile': '/profile.html',
-      '/profile.html': '/profile.html',
-      '/settings': '/settings.html',
-      '/settings.html': '/settings.html',
-      '/article': '/article-detail.html',
-      '/article-detail.html': '/article-detail.html'
-    };
+function redirectToLogin() {
+  window.location.href = '/index.html';
+}
 
-    const targetPage = pages[path] || '/home.html';
-    
-    if (window.location.pathname !== targetPage) {
-      window.location.href = targetPage;
-    }
-  }
-
-  logout() {
-    localStorage.removeItem('authToken');
-    localStorage.removeItem('currentUser');
-    window.location.href = '/index.html';
+// Vérifier l'auth au chargement de chaque page (SAUF sur index.html)
+function checkAuth() {
+  const path = window.location.pathname;
+  const isLoginPage = path === '/index.html' || path === '/' || path === '';
+  
+  if (!isAuthenticated() && !isLoginPage) {
+    redirectToLogin();
   }
 }
 
-// Initialiser le router
-const router = new Router();
+// Ne vérifier l'auth que si on n'est PAS sur la page de login
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', checkAuth);
+} else {
+  checkAuth();
+}
 
-// Fonction globale pour la navigation
-window.navigateTo = (path) => {
-  router.navigate(path);
-};
+// ==========================================
+// APPELS API
+// ==========================================
 
-// Fonction globale pour la déconnexion
-window.logout = () => {
-  router.logout();
-};
+async function apiCall(endpoint, options = {}) {
+  const token = getAuthToken();
+  
+  const config = {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { 'Authorization': `Bearer ${token}` }),
+      ...options.headers
+    }
+  };
+
+  try {
+    const response = await fetch(`${API_URL}${endpoint}`, config);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Erreur API');
+    }
+
+    return data;
+  } catch (error) {
+    console.error('Erreur API:', error);
+    
+    // Si erreur 401/403, déconnecter
+    if (error.message.includes('Token') || error.message.includes('Accès refusé')) {
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('currentUser');
+      redirectToLogin();
+    }
+    
+    throw error;
+  }
+}
+
+// ==========================================
+// API ARTICLES
+// ==========================================
+
+async function getAllArticles() {
+  return await apiCall('/articles');
+}
+
+async function getMyArticles() {
+  return await apiCall('/articles/my');
+}
+
+async function getArticleById(id) {
+  return await apiCall(`/articles/${id}`);
+}
+
+async function createArticle(data) {
+  return await apiCall('/articles', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+}
+
+async function deleteArticle(id) {
+  return await apiCall(`/articles/${id}`, {
+    method: 'DELETE'
+  });
+}
+
+// ==========================================
+// API IMAGES
+// ==========================================
+
+async function uploadImage(articleId, file) {
+  const token = getAuthToken();
+  const formData = new FormData();
+  formData.append('image', file);
+
+  const response = await fetch(`${API_URL}/images/article/${articleId}`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${token}`
+    },
+    body: formData
+  });
+
+  const data = await response.json();
+  
+  if (!response.ok) {
+    throw new Error(data.error || 'Erreur upload image');
+  }
+  
+  return data;
+}
+
+async function getArticleImages(articleId) {
+  return await apiCall(`/images/article/${articleId}`);
+}
+
+// ==========================================
+// UTILITAIRES UI
+// ==========================================
+
+function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type}`;
+  notification.textContent = message;
+  
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    notification.classList.add('show');
+  }, 10);
+  
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}
+
+function formatPrice(price) {
+  return new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR'
+  }).format(price);
+}
+
+function formatDate(dateString) {
+  return new Intl.DateTimeFormat('fr-FR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(new Date(dateString));
+}
+
+// ==========================================
+// THÈME
+// ==========================================
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const currentTheme = html.getAttribute('data-theme') || 'light';
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  
+  html.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+  
+  console.log('Thème changé vers:', newTheme);
+  return newTheme;
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  console.log('Thème initialisé:', savedTheme);
+}
+
+// Initialiser le thème au chargement
+document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
+});

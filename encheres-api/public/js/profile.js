@@ -41,7 +41,7 @@ function loadUserInfo() {
   document.getElementById('memberSince').textContent = memberSince;
 
   // Wallet
-  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 50.00;
+  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00;
   document.getElementById('walletAmount').textContent = formatPrice(walletAmount);
 }
 

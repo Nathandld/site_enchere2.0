@@ -172,7 +172,7 @@ function placeBid() {
     return;
   }
   
-  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 50.00;
+  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00;
   
   if (bidAmount > walletAmount) {
     showNotification('Solde insuffisant. Ajoutez des fonds à votre porte-monnaie.', 'error');
@@ -337,7 +337,7 @@ function incrementViews() {
 // ==========================================
 
 function updateWalletDisplay() {
-  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 50.00;
+  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00;
   document.getElementById('walletAmount').textContent = formatPrice(walletAmount);
 }
 

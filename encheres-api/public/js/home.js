@@ -31,6 +31,19 @@ async function loadArticles() {
       return;
     }
     
+    // Charger les images pour chaque article
+    for (let article of articles) {
+      try {
+        const imagesData = await getArticleImages(article.id);
+        if (imagesData.images && imagesData.images.length > 0) {
+          article.image = imagesData.images[0].url;
+        }
+      } catch (error) {
+        // Pas d'image, on garde le placeholder
+        article.image = '/assets/placeholder.jpg';
+      }
+    }
+    
     grid.innerHTML = articles.map(article => createArticleCard(article)).join('');
     document.getElementById('articleCount').textContent = `${articles.length} article(s) trouvé(s)`;
     
@@ -93,23 +106,40 @@ function viewArticle(articleId) {
 
 function setupEventListeners() {
   // Bouton créer article
-  document.getElementById('btnCreateArticle').addEventListener('click', () => {
-    openModal('modalCreateArticle');
-  });
+  const btnCreate = document.getElementById('btnCreateArticle');
+  if (btnCreate) {
+    btnCreate.addEventListener('click', () => {
+      console.log('Ouverture modal création article');
+      openModal('modalCreateArticle');
+    });
+  }
   
   // Soumettre article
-  document.getElementById('btnSubmitArticle').addEventListener('click', submitArticle);
+  const btnSubmit = document.getElementById('btnSubmitArticle');
+  if (btnSubmit) {
+    btnSubmit.addEventListener('click', submitArticle);
+  }
   
   // Wallet
-  document.getElementById('walletBadge').addEventListener('click', () => {
-    openModal('modalWallet');
-  });
+  const walletBadge = document.getElementById('walletBadge');
+  if (walletBadge) {
+    walletBadge.addEventListener('click', () => {
+      console.log('Ouverture modal wallet');
+      openModal('modalWallet');
+    });
+  }
   
   // Ajouter des fonds
-  document.getElementById('btnAddFunds').addEventListener('click', addFunds);
+  const btnAddFunds = document.getElementById('btnAddFunds');
+  if (btnAddFunds) {
+    btnAddFunds.addEventListener('click', addFunds);
+  }
   
   // Recherche
-  document.getElementById('searchInput').addEventListener('input', handleSearch);
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', handleSearch);
+  }
 }
 
 async function submitArticle() {

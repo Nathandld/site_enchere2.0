@@ -343,14 +343,14 @@ function setupEventListeners() {
     showNotification('Paramètres d\'apparence sauvegardés', 'success');
   });
   
-  // Paiement
+  // Paiement - CORRECTION ICI
   document.getElementById('btnAddCard').addEventListener('click', () => {
     openModal('modalAddCard');
   });
   
   document.getElementById('btnSaveCard').addEventListener('click', addCard);
   
-  // Livraison
+  // Livraison - CORRECTION ICI
   document.getElementById('btnAddAddress').addEventListener('click', () => {
     openModal('modalAddAddress');
   });
@@ -360,20 +360,26 @@ function setupEventListeners() {
   document.getElementById('btnSaveDelivery').addEventListener('click', saveDeliverySettings);
   
   // Formatage auto numéro carte
-  document.getElementById('cardNumber')?.addEventListener('input', (e) => {
-    let value = e.target.value.replace(/\s/g, '');
-    value = value.replace(/(.{4})/g, '$1 ').trim();
-    e.target.value = value;
-  });
+  const cardNumberInput = document.getElementById('cardNumber');
+  if (cardNumberInput) {
+    cardNumberInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\s/g, '');
+      value = value.replace(/(.{4})/g, '$1 ').trim();
+      e.target.value = value;
+    });
+  }
   
   // Formatage auto date expiration
-  document.getElementById('cardExpiry')?.addEventListener('input', (e) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (value.length >= 2) {
-      value = value.slice(0, 2) + '/' + value.slice(2, 4);
-    }
-    e.target.value = value;
-  });
+  const cardExpiryInput = document.getElementById('cardExpiry');
+  if (cardExpiryInput) {
+    cardExpiryInput.addEventListener('input', (e) => {
+      let value = e.target.value.replace(/\D/g, '');
+      if (value.length >= 2) {
+        value = value.slice(0, 2) + '/' + value.slice(2, 4);
+      }
+      e.target.value = value;
+    });
+  }
 }
 
 // ==========================================
