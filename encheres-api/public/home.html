@@ -13,9 +13,19 @@
   <header class="header">
     <div class="header-left">
       <h1 class="logo">Granted</h1>
-      <button class="filter-btn">
-        <span>☰</span> Toutes les catégories
-      </button>
+      <div class="filter-dropdown">
+        <button class="filter-btn" id="filterBtn">
+          <span>☰</span> <span id="filterLabel">Toutes les catégories</span> <span>▼</span>
+        </button>
+        <div class="filter-menu" id="filterMenu">
+          <button class="filter-option" data-category="all">Toutes les catégories</button>
+          <button class="filter-option" data-category="electronique">📱 Électronique</button>
+          <button class="filter-option" data-category="mode">👕 Mode</button>
+          <button class="filter-option" data-category="maison">🏠 Maison</button>
+          <button class="filter-option" data-category="sport">⚽ Sport</button>
+          <button class="filter-option" data-category="autre">📦 Autre</button>
+        </div>
+      </div>
       <div class="search-bar">
         <input type="text" placeholder="Rechercher des articles..." id="searchInput">
       </div>

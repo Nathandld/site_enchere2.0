@@ -34,6 +34,10 @@
   color: var(--primary);
 }
 
+.filter-dropdown {
+  position: relative;
+}
+
 .filter-btn {
   display: flex;
   align-items: center;
@@ -45,6 +49,49 @@
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.9rem;
+}
+
+.filter-btn:hover {
+  background: var(--bg-tertiary);
+}
+
+.filter-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 4px 20px var(--shadow);
+  min-width: 250px;
+  display: none;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.filter-menu.show {
+  display: block;
+}
+
+.filter-option {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+
+.filter-option:hover {
+  background: var(--bg-secondary);
+}
+
+.filter-option.active {
+  background: var(--primary);
+  color: white;
 }
 
 .search-bar {

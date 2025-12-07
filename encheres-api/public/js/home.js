@@ -3,7 +3,8 @@
 // ==========================================
 
 let articles = [];
-let walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00; // MODIFIÉ : 0€ par défaut
+let walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00;
+let currentCategory = 'all'; // MODIFIÉ : 0€ par défaut
 
 // ==========================================
 // INITIALISATION
@@ -177,6 +178,42 @@ function setupEventListeners() {
   if (searchInput) {
     searchInput.addEventListener('input', handleSearch);
   }
+  
+  // Filtre catégories
+  const filterBtn = document.getElementById('filterBtn');
+  const filterMenu = document.getElementById('filterMenu');
+  
+  if (filterBtn && filterMenu) {
+    filterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      filterMenu.classList.toggle('show');
+    });
+    
+    // Options du filtre
+    document.querySelectorAll('.filter-option').forEach(option => {
+      option.addEventListener('click', (e) => {
+        const category = e.target.getAttribute('data-category');
+        filterByCategory(category);
+        
+        // Mettre à jour le label
+        document.getElementById('filterLabel').textContent = e.target.textContent;
+        
+        // Fermer le menu
+        filterMenu.classList.remove('show');
+        
+        // Mettre à jour l'option active
+        document.querySelectorAll('.filter-option').forEach(opt => opt.classList.remove('active'));
+        e.target.classList.add('active');
+      });
+    });
+    
+    // Fermer le menu en cliquant ailleurs
+    document.addEventListener('click', (e) => {
+      if (!filterMenu.contains(e.target) && e.target !== filterBtn) {
+        filterMenu.classList.remove('show');
+      }
+    });
+  }
 }
 
 async function submitArticle() {
@@ -256,6 +293,48 @@ function addFunds() {
   closeModal('modalWallet');
   
   document.getElementById('addAmount').value = '';
+}
+
+// ==========================================
+// FILTRES
+// ==========================================
+
+function filterByCategory(category) {
+  currentCategory = category;
+  const grid = document.getElementById('articlesGrid');
+  
+  let filtered = articles;
+  
+  if (category !== 'all') {
+    filtered = articles.filter(article => {
+      const title = article.title.toLowerCase();
+      const description = article.description.toLowerCase();
+      
+      switch(category) {
+        case 'electronique':
+          return title.includes('iphone') || title.includes('macbook') || title.includes('console') || 
+                 title.includes('phone') || title.includes('ordinateur') || title.includes('ps5') ||
+                 description.includes('électronique') || description.includes('tech');
+        case 'mode':
+          return title.includes('manteau') || title.includes('zara') || title.includes('veste') ||
+                 title.includes('basket') || title.includes('nike') || title.includes('vêtement');
+        case 'maison':
+          return title.includes('table') || title.includes('meuble') || title.includes('chaise');
+        case 'sport':
+          return title.includes('vélo') || title.includes('bike') || title.includes('sport');
+        default:
+          return true;
+      }
+    });
+  }
+  
+  if (filtered.length === 0) {
+    grid.innerHTML = '<p class="empty-state">Aucun article dans cette catégorie</p>';
+  } else {
+    grid.innerHTML = filtered.map(article => createArticleCard(article)).join('');
+  }
+  
+  document.getElementById('articleCount').textContent = `${filtered.length} article(s) trouvé(s)`;
 }
 
 // ==========================================
