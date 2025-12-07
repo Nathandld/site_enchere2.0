@@ -3,7 +3,7 @@
 // ==========================================
 
 let articles = [];
-let walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 50.00;
+let walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00; // MODIFIÉ : 0€ par défaut
 
 // ==========================================
 // INITIALISATION
@@ -37,10 +37,13 @@ async function loadArticles() {
         const imagesData = await getArticleImages(article.id);
         if (imagesData.images && imagesData.images.length > 0) {
           article.image = imagesData.images[0].url;
+        } else {
+          // Pas d'image uploadée, utiliser un placeholder basé sur la catégorie
+          article.image = getPlaceholderImage(article.title);
         }
       } catch (error) {
-        // Pas d'image, on garde le placeholder
-        article.image = '/assets/placeholder.jpg';
+        // Erreur de chargement, utiliser placeholder
+        article.image = getPlaceholderImage(article.title);
       }
     }
     
@@ -51,6 +54,40 @@ async function loadArticles() {
     grid.innerHTML = '<p class="error-state">Erreur de chargement des articles</p>';
     showNotification('Erreur de chargement des articles', 'error');
   }
+}
+
+// ==========================================
+// PLACEHOLDER IMAGES
+// ==========================================
+
+function getPlaceholderImage(title) {
+  const lower = title.toLowerCase();
+  
+  // Images par catégorie
+  if (lower.includes('iphone') || lower.includes('phone') || lower.includes('smartphone')) {
+    return 'https://images.unsplash.com/photo-1592286927505-c0d0f7d4f6c0?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('macbook') || lower.includes('laptop') || lower.includes('ordinateur')) {
+    return 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('table') || lower.includes('meuble')) {
+    return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('console') || lower.includes('ps5') || lower.includes('playstation')) {
+    return 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('vélo') || lower.includes('bike')) {
+    return 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('manteau') || lower.includes('veste') || lower.includes('zara')) {
+    return 'https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('basket') || lower.includes('nike') || lower.includes('chaussure')) {
+    return 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop';
+  }
+  
+  // Image par défaut
+  return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop';
 }
 
 // ==========================================
