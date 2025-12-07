@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Granted - Connexion</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="login-header">
+        <h1 class="logo">Granted</h1>
+        <p class="subtitle">Bienvenue sur MarketPlace</p>
+      </div>
+
+      <div class="login-body">
+        <div class="modal-content" style="border: none; box-shadow: none;">
+          <div class="modal-header" style="border: none; padding: 0 0 1.5rem 0;">
+            <h2>Connexion</h2>
+          </div>
+          
+          <div class="modal-body" style="padding: 0;">
+            <p style="margin-bottom: 1.5rem; color: var(--text-secondary);">
+              Connectez-vous ou créez un compte pour commencer
+            </p>
+
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab('connexion')">Connexion</button>
+              <button class="tab-btn" onclick="switchTab('inscription')">Inscription</button>
+            </div>
+
+            <!-- TAB CONNEXION -->
+            <div id="tab-connexion" class="tab-content active">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" placeholder="votre@email.com" value="alice@test.com">
+              </div>
+              
+              <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" id="loginPassword" placeholder="••••••••" value="password123">
+              </div>
+              
+              <button class="btn-primary btn-full" id="btnLogin">Se connecter</button>
+              
+              <p class="help-text">
+                <strong>Comptes de test disponibles :</strong><br>
+                alice@test.com / password123<br>
+                bob@test.com / password123<br>
+                charlie@test.com / password123
+              </p>
+            </div>
+
+            <!-- TAB INSCRIPTION -->
+            <div id="tab-inscription" class="tab-content">
+              <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                <input type="text" id="registerUsername" placeholder="john_doe">
+              </div>
+
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="registerEmail" placeholder="votre@email.com">
+              </div>
+              
+              <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" id="registerPassword" placeholder="••••••••">
+              </div>
+
+              <div class="form-group">
+                <label>Confirmer le mot de passe</label>
+                <input type="password" id="registerPasswordConfirm" placeholder="••••••••">
+              </div>
+              
+              <button class="btn-primary btn-full" id="btnRegister">Créer un compte</button>
+              
+              <p class="help-text">
+                <strong>Note :</strong> L'inscription n'est pas encore fonctionnelle dans cette démo. Utilisez un compte de test.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/shared.js"></script>
+</body>
+</html>

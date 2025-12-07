@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Granted - Paramètres</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="logo" onclick="window.location.href='/home.html'" style="cursor: pointer;">Granted</h1>
+    </div>
+    
+    <div class="header-right">
+      <button class="icon-btn" onclick="window.location.href='/profile.html'">
+        <span>👤</span>
+      </button>
+      
+      <button class="icon-btn active">
+        <span>⚙️</span>
+      </button>
+      
+      <button class="icon-btn" onclick="logout()">
+        <span>🚪</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container settings-container">
+      <h1>Paramètres</h1>
+      
+      <!-- Sidebar Tabs -->
+      <div class="settings-layout">
+        <div class="settings-sidebar">
+          <button class="settings-tab active" data-tab="profil" onclick="switchSettingsTab('profil')">
+            <span>👤</span> Profil
+          </button>
+          <button class="settings-tab" data-tab="apparence" onclick="switchSettingsTab('apparence')">
+            <span>🎨</span> Apparence
+          </button>
+          <button class="settings-tab" data-tab="paiement" onclick="switchSettingsTab('paiement')">
+            <span>💳</span> Paiement
+          </button>
+          <button class="settings-tab" data-tab="livraison" onclick="switchSettingsTab('livraison')">
+            <span>📦</span> Livraison
+          </button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="settings-content">
+          
+          <!-- TAB PROFIL -->
+          <div id="tab-profil" class="settings-tab-content active">
+            <h2>Informations du profil</h2>
+            <p class="text-secondary">Gérez vos informations personnelles</p>
+
+            <div class="form-group">
+              <label>Nom d'utilisateur</label>
+              <input type="text" id="profileUsername" placeholder="john_doe">
+            </div>
+
+            <div class="form-group">
+              <label>Adresse email</label>
+              <input type="email" id="profileEmail" placeholder="email@exemple.com">
+            </div>
+
+            <div class="form-group">
+              <label>Téléphone (optionnel)</label>
+              <input type="tel" id="profilePhone" placeholder="+33 6 12 34 56 78">
+            </div>
+
+            <div class="form-group">
+              <label>Bio</label>
+              <textarea id="profileBio" placeholder="Parlez-nous de vous..." rows="4"></textarea>
+            </div>
+
+            <hr>
+
+            <h3>Changer le mot de passe</h3>
+            
+            <div class="form-group">
+              <label>Mot de passe actuel</label>
+              <input type="password" id="currentPassword" placeholder="••••••••">
+            </div>
+
+            <div class="form-group">
+              <label>Nouveau mot de passe</label>
+              <input type="password" id="newPassword" placeholder="••••••••">
+            </div>
+
+            <div class="form-group">
+              <label>Confirmer le nouveau mot de passe</label>
+              <input type="password" id="confirmPassword" placeholder="••••••••">
+            </div>
+
+            <button class="btn-primary" id="btnSaveProfile">Enregistrer les modifications</button>
+          </div>
+
+          <!-- TAB APPARENCE -->
+          <div id="tab-apparence" class="settings-tab-content">
+            <h2>Apparence</h2>
+            <p class="text-secondary">Personnalisez l'apparence de l'application</p>
+
+            <div class="settings-section">
+              <h3>Mode sombre</h3>
+              <p class="text-secondary">Activer le thème sombre pour l'interface</p>
+              
+              <div class="toggle-group">
+                <label class="toggle">
+                  <input type="checkbox" id="darkModeToggle">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span id="darkModeLabel">Mode clair</span>
+              </div>
+            </div>
+
+            <hr>
+
+            <div class="settings-section">
+              <h3>Aperçu du thème</h3>
+              
+              <div class="theme-preview">
+                <div class="preview-card">
+                  <div class="preview-header">
+                    <div class="preview-avatar"></div>
+                    <div>
+                      <div class="preview-title"></div>
+                      <div class="preview-subtitle"></div>
+                    </div>
+                  </div>
+                  <div class="preview-content">
+                    <div class="preview-line"></div>
+                    <div class="preview-line short"></div>
+                  </div>
+                  <div class="preview-footer">
+                    <div class="preview-button"></div>
+                  </div>
+                </div>
+              </div>
+              
+              <p class="info-text">
+                <strong>Description de l'article avec du texte</strong><br>
+                Le mode sombre est conçu pour réduire la fatigue oculaire et économiser la batterie sur les écrans OLED.
+              </p>
+            </div>
+
+            <button class="btn-primary" id="btnSaveAppearance">Enregistrer</button>
+          </div>
+
+          <!-- TAB PAIEMENT -->
+          <div id="tab-paiement" class="settings-tab-content">
+            <h2>Moyens de paiement</h2>
+            <p class="text-secondary">Gérez vos cartes bancaires (simulation)</p>
+
+            <div class="payment-cards" id="paymentCards">
+              <!-- Les cartes seront injectées ici -->
+            </div>
+
+            <button class="btn-primary" id="btnAddCard">+ Ajouter une carte</button>
+
+            <hr>
+
+            <div class="info-text">
+              <strong>⚠️ Simulation uniquement</strong><br>
+              Cette section simule la gestion des paiements. En production, elle serait connectée à un système de paiement sécurisé comme Stripe ou PayPal.
+            </div>
+          </div>
+
+          <!-- TAB LIVRAISON -->
+          <div id="tab-livraison" class="settings-tab-content">
+            <h2>Adresses de livraison</h2>
+            <p class="text-secondary">Gérez vos adresses de livraison (simulation)</p>
+
+            <div class="delivery-addresses" id="deliveryAddresses">
+              <!-- Les adresses seront injectées ici -->
+            </div>
+
+            <button class="btn-primary" id="btnAddAddress">+ Ajouter une adresse</button>
+
+            <hr>
+
+            <div class="settings-section">
+              <h3>Moyen de livraison préféré</h3>
+              
+              <div class="form-group">
+                <label>Sélectionner</label>
+                <select id="preferredDelivery">
+                  <option>Standard (3-5 jours)</option>
+                  <option>Express (24-48h)</option>
+                  <option>Point relais</option>
+                </select>
+              </div>
+
+              <div class="toggle-group">
+                <label class="toggle">
+                  <input type="checkbox" id="deliveryNotifications" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <span>Recevoir des notifications pour le suivi de colis</span>
+              </div>
+            </div>
+
+            <button class="btn-primary" id="btnSaveDelivery">Enregistrer</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Ajouter Carte -->
+  <div class="modal" id="modalAddCard">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Ajouter une carte bancaire</h2>
+        <button class="modal-close" onclick="closeModal('modalAddCard')">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Numéro de carte</label>
+          <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date d'expiration</label>
+            <input type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5">
+          </div>
+          
+          <div class="form-group">
+            <label>CVV</label>
+            <input type="text" id="cardCVV" placeholder="123" maxlength="3">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nom sur la carte</label>
+          <input type="text" id="cardName" placeholder="JOHN DOE">
+        </div>
+
+        <p class="info-text">
+          <strong>🔒 Simulation</strong> - Aucune donnée réelle n'est sauvegardée
+        </p>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalAddCard')">Annuler</button>
+        <button class="btn-primary" id="btnSaveCard">Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Ajouter Adresse -->
+  <div class="modal" id="modalAddAddress">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Ajouter une adresse</h2>
+        <button class="modal-close" onclick="closeModal('modalAddAddress')">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nom de l'adresse</label>
+          <input type="text" id="addressName" placeholder="Domicile, Travail...">
+        </div>
+
+        <div class="form-group">
+          <label>Adresse</label>
+          <input type="text" id="addressStreet" placeholder="123 Rue de la Paix">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Code postal</label>
+            <input type="text" id="addressZip" placeholder="75001">
+          </div>
+          
+          <div class="form-group">
+            <label>Ville</label>
+            <input type="text" id="addressCity" placeholder="Paris">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Pays</label>
+          <input type="text" id="addressCountry" placeholder="France" value="France">
+        </div>
+
+        <div class="toggle-group">
+          <label class="toggle">
+            <input type="checkbox" id="addressDefault">
+            <span class="toggle-slider"></span>
+          </label>
+          <span>Définir comme adresse par défaut</span>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalAddAddress')">Annuler</button>
+        <button class="btn-primary" id="btnSaveAddress">Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Granted - Accueil</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="logo">Granted</h1>
+      <div class="filter-dropdown">
+        <button class="filter-btn" id="filterBtn">
+          <span>☰</span> <span id="filterLabel">Toutes les catégories</span> <span>▼</span>
+        </button>
+        <div class="filter-menu" id="filterMenu">
+          <button class="filter-option" data-category="all">Toutes les catégories</button>
+          <button class="filter-option" data-category="electronique">📱 Électronique</button>
+          <button class="filter-option" data-category="mode">👕 Mode</button>
+          <button class="filter-option" data-category="maison">🏠 Maison</button>
+          <button class="filter-option" data-category="sport">⚽ Sport</button>
+          <button class="filter-option" data-category="autre">📦 Autre</button>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input type="text" placeholder="Rechercher des articles..." id="searchInput">
+      </div>
+    </div>
+    
+    <div class="header-right">
+      <button class="btn-create" id="btnCreateArticle">+ Vendre</button>
+      
+      <div class="wallet-badge" id="walletBadge">
+        <span>💰</span>
+        <span id="walletAmount">0.00€</span>
+      </div>
+      
+      <button class="icon-btn" onclick="window.navigateTo('/profile')">
+        <span>👤</span>
+      </button>
+      
+      <button class="icon-btn" onclick="window.navigateTo('/settings')">
+        <span>⚙️</span>
+      </button>
+      
+      <button class="icon-btn" onclick="logout()">
+        <span>🚪</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <h2>Articles suggérés</h2>
+      <p class="subtitle" id="articleCount">8 articles trouvés</p>
+      
+      <div class="articles-grid" id="articlesGrid">
+        <!-- Les articles seront injectés ici par JS -->
+        <div class="loader">Chargement des articles...</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Création Article -->
+  <div class="modal" id="modalCreateArticle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Vendre un article</h2>
+        <button class="modal-close" onclick="closeModal('modalCreateArticle')">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Titre de l'article</label>
+          <input type="text" id="articleTitle" placeholder="iPhone 13 Pro - Comme Neuf">
+        </div>
+        
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="articleDescription" placeholder="Décrivez votre article en détail..."></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Prix (€)</label>
+          <input type="number" id="articlePrice" placeholder="99.99" step="0.01" min="0">
+        </div>
+        
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select id="articleCategory">
+            <option>Choisir...</option>
+            <option>Électronique</option>
+            <option>Mode</option>
+            <option>Maison</option>
+            <option>Sport</option>
+            <option>Autre</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Mode enchère</label>
+          <div class="toggle-group">
+            <label class="toggle">
+              <input type="checkbox" id="auctionMode">
+              <span class="toggle-slider"></span>
+            </label>
+            <span>Permettre aux acheteurs d'enchérir sur cet article</span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Image (optionnel)</label>
+          <div class="file-upload">
+            <input type="file" id="articleImage" accept="image/*">
+            <label for="articleImage" class="file-label">
+              <span>Choisir des images</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalCreateArticle')">Annuler</button>
+        <button class="btn-primary" id="btnSubmitArticle">Publier l'article</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Porte-monnaie -->
+  <div class="modal" id="modalWallet">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Porte-monnaie virtuel</h2>
+        <button class="modal-close" onclick="closeModal('modalWallet')">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="wallet-display">
+          <div class="wallet-icon">💰</div>
+          <h3>Solde actuel</h3>
+          <div class="wallet-balance" id="walletBalance">0.00€</div>
+        </div>
+        
+        <div class="form-group">
+          <label>Montant à ajouter (€)</label>
+          <input type="number" id="addAmount" placeholder="50.00" step="0.01" min="0">
+        </div>
+        
+        <div class="quick-amounts">
+          <button class="amount-btn" onclick="setAmount(20)">+20€</button>
+          <button class="amount-btn" onclick="setAmount(50)">+50€</button>
+          <button class="amount-btn" onclick="setAmount(100)">+100€</button>
+        </div>
+        
+        <p class="info-text">
+          <strong>Simulation de paiement</strong> - En production, ceci serait connecté à un vrai système de paiement.
+        </p>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalWallet')">Annuler</button>
+        <button class="btn-primary" id="btnAddFunds">Ajouter des fonds</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

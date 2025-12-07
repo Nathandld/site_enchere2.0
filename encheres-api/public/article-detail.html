@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Granted - Détail Article</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <button class="btn-back" onclick="window.history.back()">← Retour</button>
+      <h1 class="logo" onclick="window.location.href='/home.html'" style="cursor: pointer;">Granted</h1>
+    </div>
+    
+    <div class="header-right">
+      <button class="btn-create" onclick="window.location.href='/home.html'">+ Vendre</button>
+      
+      <div class="wallet-badge" onclick="window.location.href='/home.html'">
+        <span>💰</span>
+        <span id="walletAmount">0.00€</span>
+      </div>
+      
+      <button class="icon-btn" onclick="window.location.href='/profile.html'">
+        <span>👤</span>
+      </button>
+      
+      <button class="icon-btn" onclick="window.location.href='/settings.html'">
+        <span>⚙️</span>
+      </button>
+      
+      <button class="icon-btn" onclick="logout()">
+        <span>🚪</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container article-detail-container">
+      
+      <!-- Loader -->
+      <div id="articleLoader" class="loader">Chargement de l'article...</div>
+
+      <!-- Article Content -->
+      <div id="articleContent" style="display: none;">
+        
+        <div class="article-detail-layout">
+          
+          <!-- Colonne gauche - Images -->
+          <div class="article-images-section">
+            <div class="main-image">
+              <img id="mainImage" src="/assets/placeholder.jpg" alt="Article">
+            </div>
+            
+            <div class="thumbnail-images" id="thumbnailImages">
+              <!-- Miniatures injectées par JS -->
+            </div>
+          </div>
+
+          <!-- Colonne droite - Infos -->
+          <div class="article-info-section">
+            
+            <!-- Titre et catégorie -->
+            <div class="article-header">
+              <span class="article-category" id="articleCategory">Électronique</span>
+              <h1 id="articleTitle">Titre de l'article</h1>
+            </div>
+
+            <!-- Prix -->
+            <div class="article-price-section">
+              <div class="price-info">
+                <span class="label">Enchère actuelle</span>
+                <h2 class="current-price" id="articlePrice">0.00€</h2>
+                <span class="price-details">
+                  Prix de départ : <span id="startingPrice">0.00€</span>
+                </span>
+              </div>
+              
+              <div class="auction-status">
+                <span class="status-badge active">En cours</span>
+                <p class="text-secondary">
+                  <span id="timeRemaining">2 jours restants</span>
+                </p>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="article-actions-section">
+              <div class="bid-input-group">
+                <input type="number" id="bidAmount" placeholder="Votre enchère" step="0.01" min="0">
+                <button class="btn-primary btn-bid" id="btnPlaceBid">
+                  Placer une enchère
+                </button>
+              </div>
+              
+              <div class="action-buttons">
+                <button class="btn-secondary btn-icon-text" id="btnAddFavorite">
+                  ❤️ Ajouter aux favoris
+                </button>
+                <button class="btn-secondary btn-icon-text">
+                  📤 Partager
+                </button>
+              </div>
+            </div>
+
+            <!-- Vendeur -->
+            <div class="seller-section">
+              <h3>Vendeur</h3>
+              <div class="seller-card">
+                <div class="seller-avatar" id="sellerAvatar">A</div>
+                <div class="seller-info">
+                  <h4 id="sellerName">Vendeur</h4>
+                  <div class="seller-stats">
+                    <span>⭐ 4.7</span>
+                    <span>📦 12 ventes</span>
+                  </div>
+                </div>
+                <button class="btn-secondary btn-contact">Contacter</button>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="description-section">
+              <h3>Description</h3>
+              <p id="articleDescription" class="description-text">
+                Chargement de la description...
+              </p>
+            </div>
+
+            <!-- Détails -->
+            <div class="details-section">
+              <h3>Détails</h3>
+              <div class="details-grid">
+                <div class="detail-item">
+                  <span class="detail-label">État</span>
+                  <span class="detail-value">Comme neuf</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Publié le</span>
+                  <span class="detail-value" id="publishedDate">-</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Vues</span>
+                  <span class="detail-value" id="viewsCount">0</span>
+                </div>
+                <div class="detail-item">
+                  <span class="detail-label">Favoris</span>
+                  <span class="detail-value" id="favoritesCount">0</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Section Enchères -->
+        <div class="bids-section">
+          <h2>Historique des enchères</h2>
+          <div id="bidsHistory" class="bids-list">
+            <p class="empty-state">Aucune enchère pour le moment. Soyez le premier !</p>
+          </div>
+        </div>
+
+        <!-- Articles similaires -->
+        <div class="similar-articles-section">
+          <h2>Articles similaires</h2>
+          <div class="articles-grid" id="similarArticles">
+            <div class="loader">Chargement...</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal Confirmation Enchère -->
+  <div class="modal" id="modalConfirmBid">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Confirmer l'enchère</h2>
+        <button class="modal-close" onclick="closeModal('modalConfirmBid')">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <p>Vous êtes sur le point de placer une enchère de :</p>
+        <h2 class="text-primary" id="confirmBidAmount">0.00€</h2>
+        
+        <div class="info-text">
+          <strong>Important :</strong> Cette enchère est contraignante. Si vous gagnez, vous devrez acheter l'article.
+        </div>
+
+        <p class="text-secondary">Solde actuel : <strong id="currentBalance">0.00€</strong></p>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('modalConfirmBid')">Annuler</button>
+        <button class="btn-primary" id="btnConfirmBid">Confirmer l'enchère</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/article-detail.js"></script>
+</body>
+</html>
