@@ -162,6 +162,8 @@ function createMyArticleCard(article) {
     </div>
   `;
 }
+// public/js/profile.js - Dans la fonction createMyArticleCard
+
 
 function truncateText(text, maxLength) {
   if (text.length <= maxLength) return text;

@@ -123,28 +123,38 @@ function renderArticle(article) {
 // CHARGER LES IMAGES
 // ==========================================
 
+// Assurez-vous que getPlaceholderImage est accessible dans ce fichier.
+
 async function loadArticleImages(articleId) {
-  try {
-    const data = await getArticleImages(articleId);
-    articleImages = data.images;
-    
-    if (articleImages.length > 0) {
-      // Image principale
-      document.getElementById('mainImage').src = articleImages[0].url;
-      
-      // Miniatures
-      const thumbnailsContainer = document.getElementById('thumbnailImages');
-      thumbnailsContainer.innerHTML = articleImages.map((img, index) => `
-        <img src="${img.url}" 
-             alt="Image ${index + 1}" 
-             class="thumbnail ${index === 0 ? 'active' : ''}"
-             onclick="changeMainImage('${img.url}', ${index})">
-      `).join('');
-    }
-    
-  } catch (error) {
-    console.log('Aucune image disponible ou erreur de chargement');
+  try {
+    const data = await getArticleImages(articleId);
+    articleImages = data.images;
+    
+    const mainImageElement = document.getElementById('mainImage');
+    
+    if (articleImages.length > 0) {
+      // CAS 1 : Une ou plusieurs images sont disponibles
+      mainImageElement.src = articleImages[0].url; 
+      
+      // (Logiciel des miniatures ici...)
+    } else {
+  // CAS 2 : AUCUNE image n'est disponible (Utiliser le placeholder)
+  if (currentArticle && currentArticle.title) {
+    mainImageElement.src = getPlaceholderImage(currentArticle.title);
+  } else {
+    // Placeholder de secours (au cas où currentArticle serait mal chargé)
+    mainImageElement.src = getPlaceholderImage(''); 
   }
+}
+    
+  } catch (error) {
+    console.log('Erreur de chargement des images. Affichage du placeholder.');
+    
+    // CAS 3 : Erreur de connexion à la base de données (Utiliser le placeholder)
+    if (currentArticle && currentArticle.title) {
+      document.getElementById('mainImage').src = getPlaceholderImage(currentArticle.title);
+    }
+  }
 }
 
 function changeMainImage(url, index) {
@@ -288,21 +298,18 @@ async function loadSimilarArticles() {
 }
 
 function createArticleCard(article) {
+  const imageUrl = article.image || getPlaceholderImage(article.title);
+
   return `
     <div class="article-card" onclick="window.location.href='/article-detail.html?id=${article.id}'">
       <div class="article-image">
-        <img src="${article.image || '/assets/placeholder.jpg'}" alt="${article.title}">
+        <img src="${imageUrl}" alt="${article.title}">
       </div>
-      
-      <div class="article-content">
-        <h3 class="article-title">${article.title}</h3>
-        <div class="article-footer">
-          <span class="article-price">${formatPrice(article.prix_depart)}</span>
-        </div>
       </div>
-    </div>
   `;
 }
+
+
 
 // ==========================================
 // ACTIONS
