@@ -4,37 +4,53 @@
 
 let articles = [];
 let walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00;
-let currentCategory = 'all'; // MODIFIÉ : 0€ par défaut
+let currentCategory = 'all';
 
 // ==========================================
 // INITIALISATION
 // ==========================================
 
 document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Mise à jour de l'interface (sans bloquer si pas connecté)
   updateStats();
   updateWalletDisplay();
+  
+  // 2. Chargement des articles (accessible à tous)
   await loadArticles();
+  
+  // 3. Configuration des boutons et événements
   setupEventListeners();
+  
+  // 4. Vérification si on revient d'une connexion pour publier
+  checkDraftArticle();
 });
 
 // ==========================================
-// CHARGEMENT DES ARTICLES
+// STATISTIQUES (CORRIGÉ)
 // ==========================================
 
 /**
  * Récupère les statistiques agrégées (total articles, total images, etc.)
  */
 async function updateStats() {
-    // Si le token n'est pas chargé (ex: première visite après redémarrage)
     const token = localStorage.getItem('authToken');
+
+    // --- CORRECTION : Mode Invité ---
     if (!token) {
-        // Rediriger si la session n'est pas chargée (gestion par home.js)
-        window.location.href = '/index.html';
-        return;
+        // Si pas connecté, on ne redirige PAS. On affiche des tirets.
+        const statArticles = document.getElementById('statArticles');
+        const statImages = document.getElementById('statImages');
+        
+        if (statArticles) statArticles.textContent = '-';
+        if (statImages) statImages.textContent = '-';
+        
+        // On arrête la fonction ici, sans erreur ni redirection
+        return; 
     }
+    // --------------------------------
 
     try {
-        // On appelle la fonction fetchAuthenticated pour gérer le token et l'expiration
+        // Appel à l'API protégée (gère le refresh token automatiquement)
         const response = await fetchAuthenticated('/stats/summary', {
             method: 'GET'
         });
@@ -42,22 +58,54 @@ async function updateStats() {
         const data = await response.json();
 
         if (response.ok) {
-            // Mise à jour de l'interface utilisateur avec les données du serveur
-            document.getElementById('statArticles').textContent = data.stats.totalArticles;
-            document.getElementById('statImages').textContent = data.stats.totalImages;
-            // Si tu as un emplacement pour le nombre d'utilisateurs:
-            // document.getElementById('statUsers').textContent = data.stats.totalUsers; 
+            if(document.getElementById('statArticles')) document.getElementById('statArticles').textContent = data.stats.totalArticles;
+            if(document.getElementById('statImages')) document.getElementById('statImages').textContent = data.stats.totalImages;
         } else {
-            showNotification(`❌ Erreur stats: ${data.error}`, 'error');
+            console.warn('Impossible de charger les stats');
         }
     } catch (error) {
-        // Le catch est déclenché par fetchAuthenticated si le refresh échoue
-        showNotification(error.message, 'error'); 
+        console.warn('Erreur réseau stats:', error);
     }
 }
 
-// ... (Ajouter ici les fonctions getAllArticles, displayArticles, etc., qui seront appelées par home.js)
+// ==========================================
+// GESTION DU BROUILLON (POUR INVITÉS)
+// ==========================================
 
+function checkDraftArticle() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const action = urlParams.get('action');
+
+  // Si on revient après s'être connecté pour publier
+  if (action === 'restore_draft') {
+    const draft = localStorage.getItem('draftArticle');
+    if (draft) {
+      const data = JSON.parse(draft);
+      
+      console.log("Restaurer brouillon:", data);
+
+      // Ouvrir la modale automatiquement
+      openModal('modalCreateArticle');
+      
+      // Remplir les champs avec les données sauvegardées
+      document.getElementById('articleTitle').value = data.title;
+      document.getElementById('articleDescription').value = data.description;
+      document.getElementById('articlePrice').value = data.price;
+      
+      showNotification('👋 Re-bonjour ! Vos infos sont restaurées. Ajoutez l\'image et publiez.', 'success');
+      
+      // Nettoyer le stockage
+      localStorage.removeItem('draftArticle');
+      
+      // Nettoyer l'URL pour ne pas rouvrir la modale au prochain refresh
+      window.history.replaceState({}, document.title, "/home.html");
+    }
+  }
+}
+
+// ==========================================
+// CHARGEMENT DES ARTICLES
+// ==========================================
 
 async function loadArticles() {
   const grid = document.getElementById('articlesGrid');
@@ -78,17 +126,18 @@ async function loadArticles() {
         if (imagesData.images && imagesData.images.length > 0) {
           article.image = imagesData.images[0].url;
         } else {
-          // Pas d'image uploadée, utiliser un placeholder basé sur la catégorie
           article.image = getPlaceholderImage(article.title);
         }
       } catch (error) {
-        // Erreur de chargement, utiliser placeholder
         article.image = getPlaceholderImage(article.title);
       }
     }
     
     grid.innerHTML = articles.map(article => createArticleCard(article)).join('');
-    document.getElementById('articleCount').textContent = `${articles.length} article(s) trouvé(s)`;
+    
+    if(document.getElementById('articleCount')) {
+        document.getElementById('articleCount').textContent = `${articles.length} article(s) trouvé(s)`;
+    }
     
   } catch (error) {
     grid.innerHTML = '<p class="error-state">Erreur de chargement des articles</p>';
@@ -103,7 +152,6 @@ async function loadArticles() {
 function getPlaceholderImage(title) {
   const lower = title.toLowerCase();
   
-  // Images par catégorie
   if (lower.includes('iphone') || lower.includes('phone') || lower.includes('smartphone')) {
     return 'https://images.unsplash.com/photo-1592286927505-c0d0f7d4f6c0?w=400&h=400&fit=crop';
   }
@@ -126,7 +174,6 @@ function getPlaceholderImage(title) {
     return 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop';
   }
   
-  // Image par défaut
   return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop';
 }
 
@@ -135,8 +182,8 @@ function getPlaceholderImage(title) {
 // ==========================================
 
 function createArticleCard(article) {
-  const currentUser = getCurrentUser();
-  const isOwner = article.user_id === currentUser?.id;
+  const currentUser = getCurrentUser(); // Retourne null si invité
+  const isOwner = currentUser && article.user_id === currentUser.id;
   
   return `
     <div class="article-card" data-id="${article.id}">
@@ -178,7 +225,7 @@ function viewArticle(articleId) {
 }
 
 // ==========================================
-// CRÉATION ARTICLE
+// EVENT LISTENERS & SOUMISSION
 // ==========================================
 
 function setupEventListeners() {
@@ -186,7 +233,6 @@ function setupEventListeners() {
   const btnCreate = document.getElementById('btnCreateArticle');
   if (btnCreate) {
     btnCreate.addEventListener('click', () => {
-      console.log('Ouverture modal création article');
       openModal('modalCreateArticle');
     });
   }
@@ -201,7 +247,6 @@ function setupEventListeners() {
   const walletBadge = document.getElementById('walletBadge');
   if (walletBadge) {
     walletBadge.addEventListener('click', () => {
-      console.log('Ouverture modal wallet');
       openModal('modalWallet');
     });
   }
@@ -234,13 +279,9 @@ function setupEventListeners() {
         const category = e.target.getAttribute('data-category');
         filterByCategory(category);
         
-        // Mettre à jour le label
         document.getElementById('filterLabel').textContent = e.target.textContent;
-        
-        // Fermer le menu
         filterMenu.classList.remove('show');
         
-        // Mettre à jour l'option active
         document.querySelectorAll('.filter-option').forEach(opt => opt.classList.remove('active'));
         e.target.classList.add('active');
       });
@@ -265,6 +306,23 @@ async function submitArticle() {
     showNotification('Veuillez remplir tous les champs', 'error');
     return;
   }
+  
+  // --- LOGIQUE INVITÉ ---
+  const token = localStorage.getItem('authToken');
+  
+  if (!token) {
+    // 1. Sauvegarder
+    const draft = { title, description, price };
+    localStorage.setItem('draftArticle', JSON.stringify(draft));
+    
+    // 2. Rediriger pour connexion
+    showNotification('🔒 Connectez-vous pour finaliser la vente', 'info');
+    setTimeout(() => {
+        window.location.href = '/index.html?redirect=publish';
+    }, 1500);
+    return;
+  }
+  // ----------------------
   
   const btn = document.getElementById('btnSubmitArticle');
   btn.disabled = true;
@@ -324,8 +382,12 @@ function saveWalletAmount() {
 }
 
 function updateWalletDisplay() {
-  document.getElementById('walletAmount').textContent = formatPrice(walletAmount);
-  document.getElementById('walletBalance').textContent = formatPrice(walletAmount);
+  const walletAmountElem = document.getElementById('walletAmount');
+  const walletBalanceElem = document.getElementById('walletBalance');
+  
+  if(walletAmountElem) walletAmountElem.textContent = formatPrice(walletAmount);
+  if(walletBalanceElem) walletBalanceElem.textContent = formatPrice(walletAmount);
+  
   saveWalletAmount();
 }
 
@@ -351,7 +413,7 @@ function addFunds() {
 }
 
 // ==========================================
-// FILTRES
+// FILTRES ET RECHERCHE
 // ==========================================
 
 function filterByCategory(category) {
@@ -392,10 +454,6 @@ function filterByCategory(category) {
   document.getElementById('articleCount').textContent = `${filtered.length} article(s) trouvé(s)`;
 }
 
-// ==========================================
-// RECHERCHE
-// ==========================================
-
 function handleSearch(e) {
   const query = e.target.value.toLowerCase();
   const grid = document.getElementById('articlesGrid');
@@ -419,11 +477,13 @@ function handleSearch(e) {
 // ==========================================
 
 function openModal(modalId) {
-  document.getElementById(modalId).classList.add('show');
+  const modal = document.getElementById(modalId);
+  if(modal) modal.classList.add('show');
 }
 
 function closeModal(modalId) {
-  document.getElementById(modalId).classList.remove('show');
+  const modal = document.getElementById(modalId);
+  if(modal) modal.classList.remove('show');
 }
 
 // Fermer modal en cliquant en dehors

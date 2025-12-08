@@ -26,12 +26,21 @@ function redirectToLogin() {
 }
 
 // Vérifier l'auth au chargement de chaque page (SAUF sur index.html)
+
 function checkAuth() {
   const path = window.location.pathname;
-  const isLoginPage = path === '/index.html' || path === '/' || path === '';
   
-  if (!isAuthenticated() && !isLoginPage) {
-    redirectToLogin();
+  // Liste des pages accessibles sans être connecté
+  const publicPages = ['/index.html', '/home.html', '/article-detail.html', '/', ''];
+  
+  // Si l'utilisateur n'est pas connecté
+  if (!isAuthenticated()) {
+    // Si la page actuelle N'EST PAS publique (ex: /profile.html, /settings.html)
+    if (!publicPages.includes(path)) {
+      // On redirige vers le login
+      // L'utilisateur voulait aller sur une page privée (Profil), donc on l'envoie se connecter
+      window.location.href = '/index.html?redirect=' + encodeURIComponent(path);
+    }
   }
 }
 

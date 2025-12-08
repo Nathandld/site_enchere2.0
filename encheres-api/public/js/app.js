@@ -96,9 +96,22 @@ async function handleLogin() {
       showNotification('Connexion réussie !', 'success');
 
       // Redirection vers home après 500ms
+      // --- NOUVELLE LOGIQUE DE REDIRECTION ---
+      const urlParams = new URLSearchParams(window.location.search);
+      const redirectMode = urlParams.get('redirect');
+
       setTimeout(() => {
-        console.log('🔀 Redirection vers /home.html');
-        window.location.href = '/home.html';
+        if (redirectMode === 'publish') {
+            // Cas spécial : Il venait de la vente
+            console.log('Retour à la vente...');
+            window.location.href = '/home.html?action=restore_draft';
+        } else if (redirectMode) {
+            // Cas général : Il essayait d'aller sur /profile ou autre
+            window.location.href = decodeURIComponent(redirectMode);
+        } else {
+            // Cas par défaut : Accueil
+            window.location.href = '/home.html';
+        }
       }, 500);
 
     } else {
