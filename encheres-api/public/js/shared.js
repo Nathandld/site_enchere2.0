@@ -45,7 +45,6 @@ if (document.readyState === 'loading') {
 // ==========================================
 // APPELS API
 // ==========================================
-
 async function apiCall(endpoint, options = {}) {
   const token = getAuthToken();
   
@@ -60,21 +59,55 @@ async function apiCall(endpoint, options = {}) {
 
   try {
     const response = await fetch(`${API_URL}${endpoint}`, config);
-    const data = await response.json();
+    
+    // On essaie de lire le JSON, même en cas d'erreur
+    let data;
+    try {
+        data = await response.json();
+    } catch (err) {
+        data = { error: "Erreur inattendue du serveur" };
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || 'Erreur API');
+      // --- C'est ICI que la magie opère ---
+      // Gestion centralisée des codes d'erreur HTTP
+      switch (response.status) {
+        case 404:
+          showNotification('🔍 Ressource introuvable (404)', 'error');
+          break;
+        case 500:
+          showNotification('🔥 Erreur interne du serveur (500)', 'error');
+          break;
+        case 403:
+          showNotification('⛔ Accès interdit (403)', 'error');
+          break;
+        case 401:
+          // Le 401 est géré plus bas pour la déconnexion, 
+          // mais on peut afficher un petit message avant
+          showNotification('Session expirée', 'warning');
+          break;
+        default:
+          showNotification(data.error || 'Erreur inconnue', 'error');
+      }
+      // -------------------------------------
+
+      throw new Error(data.error || `Erreur API ${response.status}`);
     }
 
     return data;
   } catch (error) {
     console.error('Erreur API:', error);
     
-    // Si erreur 401/403, déconnecter
-    if (error.message.includes('Token') || error.message.includes('Accès refusé')) {
+    // Gestion de la déconnexion (inchangée)
+    if (error.message.includes('Token') || error.message.includes('Accès refusé') || error.message.includes('401')) {
       localStorage.removeItem('authToken');
       localStorage.removeItem('currentUser');
-      redirectToLogin();
+      setTimeout(redirectToLogin, 1500); // Petit délai pour voir la notif
+    }
+    
+    // Si c'est une erreur réseau (serveur éteint), on l'affiche aussi
+    if (error.message.includes('Failed to fetch')) {
+        showNotification('⚠️ Impossible de contacter le serveur', 'error');
     }
     
     throw error;

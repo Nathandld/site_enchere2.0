@@ -286,6 +286,40 @@ hr {
   margin-left: 10px;
 }
 
+
+.notification {
+  position: fixed;
+  bottom: 20px; 
+  right: 20px;  
+  padding: 15px 25px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  font-weight: 600;
+  z-index: 9999;
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  display: flex;
+  align-items: center;
+  font-family: 'Segoe UI', sans-serif;
+  min-width: 300px;
+}
+
+.notification.show {
+  transform: translateX(0);
+}
+
+/* Couleurs spécifiques */
+.notification-error {
+  border-left: 5px solid #ff4757;
+  color: #c0392b;
+}
+
+.notification-success {
+  border-left: 5px solid #2ed573;
+  color: #27ae60;
+}
+
 @media (max-width: 768px) {
     .container {
         padding: 10px; 

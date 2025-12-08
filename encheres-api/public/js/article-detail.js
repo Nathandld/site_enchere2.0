@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await loadArticle(articleId);
   await loadArticleImages(articleId);
-  loadBidsHistory(articleId); // NOUVEAU : Charger l'historique depuis localStorage
+  loadBidsHistory(articleId); 
   loadSimilarArticles();
   setupEventListeners();
   updateWalletDisplay();
