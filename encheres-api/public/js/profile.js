@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 // ==========================================
 
 function loadUserInfo() {
-  const user = getCurrentUser(); // <-- DÉCLARATION ORIGINALE (Ligne 24)
+  const user = getCurrentUser();
 
   if (!user) {
     window.location.href = '/index.html';
@@ -41,21 +41,20 @@ function loadUserInfo() {
   document.getElementById('memberSince').textContent = memberSince;
 
   // Wallet
-  // const user = getCurrentUser(); // <-- CETTE LIGNE DOIT ÊTRE SUPPRIMÉE (Ligne 44)
-  const walletKey = `wallet_${user.id}`; // <-- On réutilise la variable 'user' existante
+  const walletKey = `wallet_${user.id}`;
   const walletAmount = parseFloat(localStorage.getItem(walletKey)) || 0.00;
   document.getElementById('walletAmount').textContent = formatPrice(walletAmount);
 }
 
 // ==========================================
-// CHARGER MES ARTICLES
+// CHARGER MES ARTICLES (Modifié pour les images)
 // ==========================================
 
 async function loadMyArticles() {
   const grid = document.getElementById('myArticlesGrid');
   
   try {
-    const data = await getMyArticles();
+    const data = await getMyArticles(); // Appel API vers /my (maintenant résolu)
     myArticles = data.articles;
     
     if (myArticles.length === 0) {
@@ -70,23 +69,70 @@ async function loadMyArticles() {
       return;
     }
     
+    // --- NOUVELLE LOGIQUE D'IMAGE ---
+    for (let article of myArticles) {
+      try {
+        // Appelle la route GET /images/article/:id (maintenant publique)
+        const imagesData = await getArticleImages(article.id); 
+        if (imagesData.images && imagesData.images.length > 0) {
+          article.image = imagesData.images[0].url;
+        } else {
+          // Utilise la fonction de placeholder si aucune image n'est trouvée
+          article.image = getPlaceholderImage(article.title); 
+        }
+      } catch (error) {
+        // En cas d'erreur API, utilise le placeholder pour ne pas bloquer
+        article.image = getPlaceholderImage(article.title);
+      }
+    }
+    // -------------------------------
+    
     grid.innerHTML = myArticles.map(article => createMyArticleCard(article)).join('');
     
   } catch (error) {
     grid.innerHTML = '<p class="error-state">Erreur de chargement de vos articles</p>';
-    showNotification('Erreur de chargement', 'error');
+    showNotification('Erreur de chargement: ' + error.message, 'error');
   }
 }
 
 // ==========================================
-// CRÉER CARD ARTICLE (Version vendeur)
+// PLACEHOLDER IMAGES (Ajouté de home.js)
+// ==========================================
+
+function getPlaceholderImage(title) {
+  const lower = title.toLowerCase();
+  
+  // Images par catégorie
+  if (lower.includes('iphone') || lower.includes('phone') || lower.includes('smartphone')) {
+    return 'https://images.unsplash.com/photo-1592286927505-c0d0f7d4f6c0?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('macbook') || lower.includes('laptop') || lower.includes('ordinateur')) {
+    return 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('table') || lower.includes('meuble')) {
+    return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('console') || lower.includes('ps5') || lower.includes('playstation')) {
+    return 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=400&fit=crop';
+  }
+  if (lower.includes('vélo') || lower.includes('bike')) {
+    return 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&h=400&fit=crop';
+  }
+  // ... (Pour être complet, ajoutez ici les autres conditions de home.js) ...
+  
+  // Image par défaut
+  return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop';
+}
+
+// ==========================================
+// CRÉER CARD ARTICLE (Version vendeur) - CORRIGÉE
 // ==========================================
 
 function createMyArticleCard(article) {
   return `
     <div class="article-card">
       <div class="article-image">
-        <img src="${article.image || '/assets/placeholder.jpg'}" alt="${article.title}">
+        <img src="${article.image}" alt="${article.title}">
         <div class="article-actions-overlay">
           <button class="btn-icon btn-edit" onclick="editArticle(${article.id})" title="Modifier">
             ✏️
@@ -121,6 +167,7 @@ function truncateText(text, maxLength) {
   if (text.length <= maxLength) return text;
   return text.substring(0, maxLength) + '...';
 }
+
 
 // ==========================================
 // STATISTIQUES
@@ -212,3 +259,6 @@ document.addEventListener('click', (e) => {
     e.target.classList.remove('show');
   }
 });
+
+
+
