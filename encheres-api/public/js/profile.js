@@ -98,7 +98,7 @@ async function loadMyArticles() {
 // ==========================================
 // PLACEHOLDER IMAGES (Ajouté de home.js)
 // ==========================================
-
+/*
 function getPlaceholderImage(title) {
   const lower = title.toLowerCase();
   
@@ -122,17 +122,19 @@ function getPlaceholderImage(title) {
   
   // Image par défaut
   return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop';
-}
+}*/
 
 // ==========================================
 // CRÉER CARD ARTICLE (Version vendeur) - CORRIGÉE
 // ==========================================
 
 function createMyArticleCard(article) {
+  const imageUrl = article.image || getPlaceholderImage(article.title); 
+
   return `
     <div class="article-card">
       <div class="article-image">
-        <img src="${article.image}" alt="${article.title}">
+            <img src="${imageUrl}" alt="${article.title}">
         <div class="article-actions-overlay">
           <button class="btn-icon btn-edit" onclick="editArticle(${article.id})" title="Modifier">
             ✏️
