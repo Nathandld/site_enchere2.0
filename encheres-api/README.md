@@ -1,6 +1,9 @@
 Lien de la vidéo : la base de l'API
 https://www.youtube.com/watch?v=ECufXDxVEbc
 
+Lien de la vidéo : client Web
+https://www.youtube.com/watch?v=KinZcVVmy-Y
+
 
 # API Enchères - Projet Web2
 
