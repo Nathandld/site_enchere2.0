@@ -200,10 +200,15 @@ function placeBid() {
 
 function confirmBid() {
   const bidAmount = parseFloat(document.getElementById('bidAmount').value);
-  const walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 50.00;
+  const user = getCurrentUser();
+  if (!user) {
+    showNotification('Vous devez être connecté pour enchérir.', 'error');
+    return;
+  }
+  const walletKey = `wallet_${user.id}`;
+  const walletAmount = parseFloat(localStorage.getItem(walletKey)) || 0.00; // Utiliser la clé dynamique
   
   // Créer l'enchère
-  const user = getCurrentUser();
   const bid = {
     amount: bidAmount,
     user: user.username,

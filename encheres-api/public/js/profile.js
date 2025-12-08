@@ -95,34 +95,6 @@ async function loadMyArticles() {
   }
 }
 
-// ==========================================
-// PLACEHOLDER IMAGES (Ajouté de home.js)
-// ==========================================
-/*
-function getPlaceholderImage(title) {
-  const lower = title.toLowerCase();
-  
-  // Images par catégorie
-  if (lower.includes('iphone') || lower.includes('phone') || lower.includes('smartphone')) {
-    return 'https://images.unsplash.com/photo-1592286927505-c0d0f7d4f6c0?w=400&h=400&fit=crop';
-  }
-  if (lower.includes('macbook') || lower.includes('laptop') || lower.includes('ordinateur')) {
-    return 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=400&fit=crop';
-  }
-  if (lower.includes('table') || lower.includes('meuble')) {
-    return 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop';
-  }
-  if (lower.includes('console') || lower.includes('ps5') || lower.includes('playstation')) {
-    return 'https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=400&fit=crop';
-  }
-  if (lower.includes('vélo') || lower.includes('bike')) {
-    return 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&h=400&fit=crop';
-  }
-  // ... (Pour être complet, ajoutez ici les autres conditions de home.js) ...
-  
-  // Image par défaut
-  return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop';
-}*/
 
 // ==========================================
 // CRÉER CARD ARTICLE (Version vendeur) - CORRIGÉE
