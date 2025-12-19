@@ -97,7 +97,7 @@ async function loadMyArticles() {
 
 
 // ==========================================
-// CRÉER CARD ARTICLE (Version vendeur) - CORRIGÉE
+// CRÉER CARD ARTICLE (Version vendeur) 
 // ==========================================
 
 function createMyArticleCard(article) {

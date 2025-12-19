@@ -3,7 +3,6 @@
 // ==========================================
 
 let articles = [];
-let walletAmount = parseFloat(localStorage.getItem('walletAmount')) || 0.00;
 let currentCategory = 'all';
 
 // ==========================================
@@ -217,15 +216,13 @@ function setupEventListeners() {
   // Wallet
   const walletBadge = document.getElementById('walletBadge');
   if (walletBadge) {
-    walletBadge.addEventListener('click', () => {
-      openModal('modalWallet');
-    });
+    walletBadge.addEventListener('click', () => openModal('modalWallet'));
   }
   
   // Ajouter des fonds
   const btnAddFunds = document.getElementById('btnAddFunds');
   if (btnAddFunds) {
-    btnAddFunds.addEventListener('click', addFunds);
+    btnAddFunds.addEventListener('click', addFunds); 
   }
   
   // Recherche
@@ -332,56 +329,6 @@ async function submitArticle() {
   }
 }
 
-// ==========================================
-// WALLET
-// ==========================================
-
-function loadWalletAmount() {
-  const user = getCurrentUser();
-  if (user) {
-    const key = `wallet_${user.id}`;
-    walletAmount = parseFloat(localStorage.getItem(key)) || 0.00;
-  }
-}
-
-function saveWalletAmount() {
-  const user = getCurrentUser();
-  if (user) {
-    const key = `wallet_${user.id}`;
-    localStorage.setItem(key, walletAmount.toString());
-  }
-}
-
-function updateWalletDisplay() {
-  const walletAmountElem = document.getElementById('walletAmount');
-  const walletBalanceElem = document.getElementById('walletBalance');
-  
-  if(walletAmountElem) walletAmountElem.textContent = formatPrice(walletAmount);
-  if(walletBalanceElem) walletBalanceElem.textContent = formatPrice(walletAmount);
-  
-  saveWalletAmount();
-}
-
-function setAmount(amount) {
-  document.getElementById('addAmount').value = amount;
-}
-
-function addFunds() {
-  const amount = parseFloat(document.getElementById('addAmount').value);
-  
-  if (!amount || amount <= 0) {
-    showNotification('Montant invalide', 'error');
-    return;
-  }
-  
-  walletAmount += amount;
-  updateWalletDisplay();
-  
-  showNotification(`${formatPrice(amount)} ajoutés à votre porte-monnaie`, 'success');
-  closeModal('modalWallet');
-  
-  document.getElementById('addAmount').value = '';
-}
 
 // ==========================================
 // FILTRES ET RECHERCHE

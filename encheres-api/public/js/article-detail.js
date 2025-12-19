@@ -19,12 +19,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  loadWalletAmount(); // Charge le bon solde depuis le localStorage
+  updateWalletDisplay();
+
+  // 2. Chargement de la page
   await loadArticle(articleId);
   await loadArticleImages(articleId);
   loadBidsHistory(articleId); 
   loadSimilarArticles();
   setupEventListeners();
-  updateWalletDisplay();
 });
 
 // ==========================================
@@ -183,11 +186,10 @@ function placeBid() {
     return;
   }
   
-  const user = getCurrentUser();
-  const walletKey = `wallet_${user.id}`;
-  const walletAmount = parseFloat(localStorage.getItem(walletKey)) || 0.00;
-  
-  if (bidAmount > walletAmount) {
+  // On recharge le wallet par sécurité pour être sûr d'avoir la dernière valeur
+  loadWalletAmount();
+
+  if (bidAmount > walletAmount) { // Utilise la variable globale de utils.js
     showNotification('Solde insuffisant. Ajoutez des fonds à votre porte-monnaie.', 'error');
     return;
   }
@@ -200,33 +202,30 @@ function placeBid() {
 
 function confirmBid() {
   const bidAmount = parseFloat(document.getElementById('bidAmount').value);
-  const user = getCurrentUser();
-  if (!user) {
-    showNotification('Vous devez être connecté pour enchérir.', 'error');
-    return;
-  }
-  const walletKey = `wallet_${user.id}`;
-  const walletAmount = parseFloat(localStorage.getItem(walletKey)) || 0.00; // Utiliser la clé dynamique
   
-  // Créer l'enchère
+  // ICI C'ÉTAIT LE BUG : On utilise la variable globale chargée correctement
+  // Pas de lecture manuelle erronée avec valeur par défaut 50.00
+  
+  // Créer l'enchère (simulation visuelle)
+  const user = getCurrentUser();
   const bid = {
     amount: bidAmount,
-    user: user.username,
+    user: user ? user.username : 'Moi',
     timestamp: new Date().toISOString()
   };
   
   bidsHistory.unshift(bid);
   
-  // Mettre à jour le prix actuel
+  // Mettre à jour le prix
   currentArticle.prix_depart = bidAmount;
   document.getElementById('articlePrice').textContent = formatPrice(bidAmount);
   
-  // Déduire du wallet (simulation)
-  // En vrai, on ne déduirait que si on gagne l'enchère
+  // Optionnel : Déduire l'argent (si c'est un achat immédiat ou pour bloquer les fonds)
+  // walletAmount -= bidAmount;
+  // saveWalletAmount();
+  // updateWalletDisplay();
   
-  // Afficher l'historique
   renderBidsHistory();
-  
   closeModal('modalConfirmBid');
   document.getElementById('bidAmount').value = '';
   

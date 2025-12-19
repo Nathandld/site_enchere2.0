@@ -1,5 +1,85 @@
 // Fichier : js/utils.js
+// ==========================================
+// UTILITAIRES PARTAGÉS (utils.js)
+// ==========================================
 
+// Variable globale pour le solde (accessible partout)
+let walletAmount = 0.00;
+
+// --- GESTION DU PORTE-MONNAIE ---
+
+/**
+ * Charge le solde spécifique à l'utilisateur connecté
+ */
+function loadWalletAmount() {
+  const user = getCurrentUser();
+  if (user) {
+    const key = `wallet_${user.id}`;
+    // On charge le montant sauvegardé, ou 0.00 par défaut
+    walletAmount = parseFloat(localStorage.getItem(key)) || 0.00;
+    console.log(`💰 Solde chargé pour ${user.username}: ${walletAmount}€`);
+  } else {
+    walletAmount = 0.00;
+  }
+  return walletAmount;
+}
+
+/**
+ * Sauvegarde le solde actuel pour l'utilisateur connecté
+ */
+function saveWalletAmount() {
+  const user = getCurrentUser();
+  if (user) {
+    const key = `wallet_${user.id}`;
+    localStorage.setItem(key, walletAmount.toString());
+  }
+}
+
+/**
+ * Met à jour l'affichage du solde dans le HTML
+ */
+function updateWalletDisplay() {
+  // IMPORTANT : On ne recharge pas ici pour éviter d'écraser si on vient de modifier
+  // On affiche juste la variable globale actuelle
+  
+  const walletAmountElem = document.getElementById('walletAmount');
+  const walletBalanceElem = document.getElementById('walletBalance'); // Dans la modale
+  
+  if (walletAmountElem) walletAmountElem.textContent = formatPrice(walletAmount);
+  if (walletBalanceElem) walletBalanceElem.textContent = formatPrice(walletAmount);
+}
+
+/**
+ * Ajoute des fonds (utilisé par la modale)
+ */
+function addFunds() {
+    const input = document.getElementById('addAmount');
+    const amount = parseFloat(input.value);
+    
+    if (!amount || amount <= 0) {
+      showNotification('Montant invalide', 'error');
+      return;
+    }
+    
+    // Mise à jour de la variable globale
+    walletAmount += amount;
+    
+    // Sauvegarde et mise à jour affichage
+    saveWalletAmount();
+    updateWalletDisplay();
+    
+    showNotification(`${formatPrice(amount)} ajoutés avec succès !`, 'success');
+    closeModal('modalWallet');
+    input.value = '';
+}
+
+function setAmount(amount) {
+    const input = document.getElementById('addAmount');
+    if (input) input.value = amount;
+}
+
+
+// --- GESTION DES IMAGES PLACEHOLDERS ---
 // ==========================================
 function getPlaceholderImage(title) {
   // Gère le cas où l'article n'a pas d'image spécifique en fonction de son titre
