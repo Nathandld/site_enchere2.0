@@ -16,9 +16,9 @@ async function createArticle(data, userId) {
   const cleanTitle = escapeHtml(data.title.trim());
   const cleanDescription = escapeHtml(data.description.trim());
 
-  // 3. Insertion en base
+  // 3. Insertion en base (mode enchère activé par défaut)
   const result = await db.runAsync(
-    'INSERT INTO articles (title, description, prix_depart, user_id) VALUES (?, ?, ?, ?)',
+    'INSERT INTO articles (title, description, prix_depart, user_id, auction_mode) VALUES (?, ?, ?, ?, 1)',
     [cleanTitle, cleanDescription, data.prix_depart, userId]
   );
 
@@ -27,6 +27,7 @@ async function createArticle(data, userId) {
     title: cleanTitle,
     description: cleanDescription,
     prix_depart: data.prix_depart,
+    auction_mode: 1,
     user_id: userId
   };
 }

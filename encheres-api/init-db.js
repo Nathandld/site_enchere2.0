@@ -51,7 +51,7 @@ async function initDatabase() {
 
     for (const article of articles) {
       await db.runAsync(
-        'INSERT INTO articles (title, description, prix_depart, user_id) VALUES (?, ?, ?, ?)',
+        'INSERT INTO articles (title, description, prix_depart, user_id, auction_mode) VALUES (?, ?, ?, ?, 1)',
         [article.title, article.description, article.prix_depart, article.user_id]
       );
       console.log(`✅ Article créé: ${article.title}`);
