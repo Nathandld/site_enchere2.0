@@ -11,6 +11,7 @@ async function initDatabase() {
 
     // Supprimer TOUTES les données
     await db.runAsync('DELETE FROM images');
+    await db.runAsync('DELETE FROM bids');
     await db.runAsync('DELETE FROM articles');
     await db.runAsync('DELETE FROM users');
 
@@ -18,6 +19,7 @@ async function initDatabase() {
     await db.runAsync('DELETE FROM sqlite_sequence WHERE name="users"');
     await db.runAsync('DELETE FROM sqlite_sequence WHERE name="articles"');
     await db.runAsync('DELETE FROM sqlite_sequence WHERE name="images"');
+    await db.runAsync('DELETE FROM sqlite_sequence WHERE name="bids"');
 
     // Réactiver les foreign keys
     await db.runAsync('PRAGMA foreign_keys = ON');

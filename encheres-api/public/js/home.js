@@ -159,6 +159,9 @@ function createArticleCard(article) {
   const currentUser = getCurrentUser(); // Retourne null si invité
   const isOwner = currentUser && article.user_id === currentUser.id;
   const imageUrl = article.image || getPlaceholderImage(article.title); 
+  
+  // Afficher le prix actuel (plus haute enchère) s'il existe, sinon le prix de départ
+  const displayPrice = article.prix_actuel || article.prix_depart;
 
   
   return `
@@ -174,7 +177,7 @@ function createArticleCard(article) {
         
         <div class="article-footer">
           <div class="article-info">
-            <span class="article-price">${formatPrice(article.prix_depart)}</span>
+            <span class="article-price">${formatPrice(displayPrice)}</span>
             <span class="article-author">Par ${article.author || 'Anonyme'}</span>
           </div>
           

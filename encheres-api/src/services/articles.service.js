@@ -65,7 +65,7 @@ function detectCategory(title, description) {
 async function getAllArticles() {
   return await db.allAsync(`
     SELECT 
-      a.id, a.title, a.description, a.prix_depart, a.created_at, a.user_id,
+      a.id, a.title, a.description, a.prix_depart, a.prix_actuel, a.created_at, a.user_id,
       u.username as author
     FROM articles a
     JOIN users u ON a.user_id = u.id
