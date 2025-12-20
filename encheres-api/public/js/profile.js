@@ -9,7 +9,13 @@ let articleToDelete = null;
 // INITIALISATION
 // ==========================================
 
+// Fichier : encheres-api/public/js/profile.js
+// Remplace UNIQUEMENT la section DOMContentLoaded
+
 document.addEventListener('DOMContentLoaded', async () => {
+  // CORRECTION : Charger le wallet en premier
+  loadWalletAmount();
+  
   loadUserInfo();
   await loadMyArticles();
   updateStats();

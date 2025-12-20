@@ -9,18 +9,24 @@ let currentCategory = 'all';
 // INITIALISATION
 // ==========================================
 
+// Fichier : encheres-api/public/js/home.js
+// Remplace UNIQUEMENT la section DOMContentLoaded
+
 document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Mise à jour de l'interface (sans bloquer si pas connecté)
-  updateStats();
+  // 1. CORRECTION : Charger le wallet AVANT tout le reste
+  loadWalletAmount();
   updateWalletDisplay();
   
-  // 2. Chargement des articles (accessible à tous)
+  // 2. Mise à jour de l'interface (sans bloquer si pas connecté)
+  updateStats();
+  
+  // 3. Chargement des articles (accessible à tous)
   await loadArticles();
   
-  // 3. Configuration des boutons et événements
+  // 4. Configuration des boutons et événements
   setupEventListeners();
   
-  // 4. Vérification si on revient d'une connexion pour publier
+  // 5. Vérification si on revient d'une connexion pour publier
   checkDraftArticle();
 });
 

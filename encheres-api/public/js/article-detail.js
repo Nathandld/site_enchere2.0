@@ -10,6 +10,9 @@ let bidsHistory = [];
 // INITIALISATION
 // ==========================================
 
+// Fichier : encheres-api/public/js/article-detail.js
+// Remplace UNIQUEMENT la section DOMContentLoaded
+
 document.addEventListener('DOMContentLoaded', async () => {
   const articleId = getArticleIdFromUrl();
   
@@ -19,7 +22,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  loadWalletAmount(); // Charge le bon solde depuis le localStorage
+  // CORRECTION : Charger le wallet TOUJOURS en premier
+  loadWalletAmount();
   updateWalletDisplay();
 
   // 2. Chargement de la page

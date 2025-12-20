@@ -1,4 +1,4 @@
-// Fichier : js/utils.js
+// Fichier : encheres-api/public/js/utils.js
 // ==========================================
 // UTILITAIRES PARTAGÉS (utils.js)
 // ==========================================
@@ -10,6 +10,7 @@ let walletAmount = 0.00;
 
 /**
  * Charge le solde spécifique à l'utilisateur connecté
+ * CORRECTION : Charge TOUJOURS depuis le localStorage
  */
 function loadWalletAmount() {
   const user = getCurrentUser();
@@ -17,7 +18,7 @@ function loadWalletAmount() {
     const key = `wallet_${user.id}`;
     // On charge le montant sauvegardé, ou 0.00 par défaut
     walletAmount = parseFloat(localStorage.getItem(key)) || 0.00;
-    console.log(`💰 Solde chargé pour ${user.username}: ${walletAmount}€`);
+    console.log(`💰 Solde chargé pour ${user.username}: ${walletAmount.toFixed(2)}€`);
   } else {
     walletAmount = 0.00;
   }
@@ -31,16 +32,18 @@ function saveWalletAmount() {
   const user = getCurrentUser();
   if (user) {
     const key = `wallet_${user.id}`;
-    localStorage.setItem(key, walletAmount.toString());
+    localStorage.setItem(key, walletAmount.toFixed(2));
+    console.log(`💾 Solde sauvegardé pour ${user.username}: ${walletAmount.toFixed(2)}€`);
   }
 }
 
 /**
  * Met à jour l'affichage du solde dans le HTML
+ * CORRECTION : On recharge TOUJOURS avant d'afficher
  */
 function updateWalletDisplay() {
-  // IMPORTANT : On ne recharge pas ici pour éviter d'écraser si on vient de modifier
-  // On affiche juste la variable globale actuelle
+  // IMPORTANT : On recharge le solde depuis le localStorage pour être sûr
+  loadWalletAmount();
   
   const walletAmountElem = document.getElementById('walletAmount');
   const walletBalanceElem = document.getElementById('walletBalance'); // Dans la modale
