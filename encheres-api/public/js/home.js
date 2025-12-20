@@ -274,6 +274,7 @@ async function submitArticle() {
   const title = document.getElementById('articleTitle').value.trim();
   const description = document.getElementById('articleDescription').value.trim();
   const price = parseFloat(document.getElementById('articlePrice').value);
+  const auctionMode = document.getElementById('auctionMode').checked; // NOUVEAU
   const imageFile = document.getElementById('articleImage').files[0];
   
   if (!title || !description || !price) {
@@ -285,11 +286,8 @@ async function submitArticle() {
   const token = localStorage.getItem('authToken');
   
   if (!token) {
-    // 1. Sauvegarder
     const draft = { title, description, price };
     localStorage.setItem('draftArticle', JSON.stringify(draft));
-    
-    // 2. Rediriger pour connexion
     showNotification('🔒 Connectez-vous pour finaliser la vente', 'info');
     setTimeout(() => {
         window.location.href = '/index.html?redirect=publish';
@@ -303,11 +301,12 @@ async function submitArticle() {
   btn.textContent = 'Publication...';
   
   try {
-    // Créer l'article
+    // Créer l'article AVEC le mode enchère
     const articleData = await createArticle({
       title,
       description,
-      prix_depart: price
+      prix_depart: price,
+      auction_mode: auctionMode  // NOUVEAU
     });
     
     // Upload image si présente
@@ -322,6 +321,7 @@ async function submitArticle() {
     document.getElementById('articleTitle').value = '';
     document.getElementById('articleDescription').value = '';
     document.getElementById('articlePrice').value = '';
+    document.getElementById('auctionMode').checked = false;  // NOUVEAU
     document.getElementById('articleImage').value = '';
     
     // Recharger les articles

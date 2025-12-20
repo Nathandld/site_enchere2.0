@@ -1,3 +1,6 @@
+// Fichier : encheres-api/src/app.js
+// REMPLACE tout le contenu
+
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -5,6 +8,7 @@ const authRoutes = require('./routes/auth.routes');
 const articlesRoutes = require('./routes/articles.routes');
 const imagesRoutes = require('./routes/images.routes');
 const statsRoutes = require('./routes/stats.routes');
+const bidsRoutes = require('./routes/bids.routes'); // NOUVEAU
 const errorHandler = require('./middlewares/errorHandler');
 
 const app = express();
@@ -23,6 +27,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/articles', articlesRoutes);
 app.use('/api/images', imagesRoutes);
 app.use('/api/stats', statsRoutes);
+app.use('/api/bids', bidsRoutes); // NOUVEAU
 
 // Route de test
 app.get('/api', (req, res) => {
@@ -32,7 +37,8 @@ app.get('/api', (req, res) => {
     endpoints: {
       auth: '/api/auth',
       articles: '/api/articles',
-      images: '/api/images'
+      images: '/api/images',
+      bids: '/api/bids'
     }
   });
 });

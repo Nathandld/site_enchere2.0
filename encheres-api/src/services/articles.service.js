@@ -31,6 +31,33 @@ async function createArticle(data, userId) {
   };
 }
 
+function detectCategory(title, description) {
+  const text = (title + ' ' + description).toLowerCase();
+  
+  if (text.includes('iphone') || text.includes('macbook') || text.includes('console') || 
+      text.includes('phone') || text.includes('ordinateur') || text.includes('ps5') ||
+      text.includes('électronique') || text.includes('tech') || text.includes('smartphone')) {
+    return 'electronique';
+  }
+  
+  if (text.includes('manteau') || text.includes('zara') || text.includes('veste') ||
+      text.includes('basket') || text.includes('nike') || text.includes('vêtement') ||
+      text.includes('mode') || text.includes('chaussure')) {
+    return 'mode';
+  }
+  
+  if (text.includes('table') || text.includes('meuble') || text.includes('chaise') ||
+      text.includes('maison') || text.includes('décoration')) {
+    return 'maison';
+  }
+  
+  if (text.includes('vélo') || text.includes('bike') || text.includes('sport') ||
+      text.includes('fitness') || text.includes('ballon')) {
+    return 'sport';
+  }
+  
+  return 'autre';
+}
 /**
  * Récupérer tous les articles (avec le nom de l'auteur)
  */

@@ -1,5 +1,5 @@
 // ==========================================
-// PAGE ARTICLE DETAIL - Logique
+// PAGE ARTICLE DETAIL - Logique COMPLÈTE
 // ==========================================
 
 let currentArticle = null;
@@ -9,9 +9,6 @@ let bidsHistory = [];
 // ==========================================
 // INITIALISATION
 // ==========================================
-
-// Fichier : encheres-api/public/js/article-detail.js
-// Remplace UNIQUEMENT la section DOMContentLoaded
 
 document.addEventListener('DOMContentLoaded', async () => {
   const articleId = getArticleIdFromUrl();
@@ -26,10 +23,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadWalletAmount();
   updateWalletDisplay();
 
-  // 2. Chargement de la page
+  // Chargement de la page
   await loadArticle(articleId);
   await loadArticleImages(articleId);
-  loadBidsHistory(articleId); 
+  await loadBidsHistory(articleId);  // CORRECTION : await ajouté
   loadSimilarArticles();
   setupEventListeners();
 });
@@ -57,16 +54,23 @@ async function loadArticle(articleId) {
     document.getElementById('articleLoader').style.display = 'none';
     document.getElementById('articleContent').style.display = 'block';
     
-    // Incrémenter les vues (simulé)
     incrementViews();
     
   } catch (error) {
-    document.getElementById('articleLoader').innerHTML = `
-      <p class="error-state">Erreur de chargement de l'article</p>
-      <button class="btn-primary" onclick="window.location.href='/home.html'">
-        Retour à l'accueil
-      </button>
-    `;
+    const loader = document.getElementById('articleLoader');
+    loader.innerHTML = '';
+    
+    const errorText = document.createElement('p');
+    errorText.className = 'error-state';
+    errorText.textContent = 'Erreur de chargement de l\'article';
+    
+    const backBtn = document.createElement('button');
+    backBtn.className = 'btn-primary';
+    backBtn.textContent = 'Retour à l\'accueil';
+    backBtn.onclick = () => window.location.href = '/home.html';
+    
+    loader.appendChild(errorText);
+    loader.appendChild(backBtn);
   }
 }
 
@@ -77,10 +81,11 @@ async function loadArticle(articleId) {
 function renderArticle(article) {
   // Titre et catégorie
   document.getElementById('articleTitle').textContent = article.title;
-  document.getElementById('articleCategory').textContent = 'Électronique';
+  document.getElementById('articleCategory').textContent = getCategoryLabel(article.category);
   
-  // Prix
-  document.getElementById('articlePrice').textContent = formatPrice(article.prix_depart);
+  // Prix (utiliser prix_actuel si mode enchère activé)
+  const currentPrice = article.auction_mode ? article.prix_actuel : article.prix_depart;
+  document.getElementById('articlePrice').textContent = formatPrice(currentPrice);
   document.getElementById('startingPrice').textContent = formatPrice(article.prix_depart);
   
   // Description
@@ -91,26 +96,13 @@ function renderArticle(article) {
   
   // Vendeur
   const currentUser = getCurrentUser();
-  const isOwner = article.user_id === currentUser?.id;
+  const isOwner = currentUser && article.user_id === currentUser.id;
   
   if (isOwner) {
-    // Si c'est notre article, afficher des actions différentes
-    document.querySelector('.article-actions-section').innerHTML = `
-      <div class="owner-actions">
-        <p class="info-text">
-          <strong>C'est votre article</strong><br>
-          Vous ne pouvez pas enchérir sur vos propres articles.
-        </p>
-        <div class="action-buttons">
-          <button class="btn-secondary" onclick="editArticle(${article.id})">
-            ✏️ Modifier
-          </button>
-          <button class="btn-danger" onclick="deleteArticleFromDetail(${article.id})">
-            🗑️ Supprimer
-          </button>
-        </div>
-      </div>
-    `;
+    renderOwnerActions(article);
+  } else {
+    // Mode enchère : afficher toujours la zone d'enchère
+    renderAuctionZone(currentPrice);
   }
   
   document.getElementById('sellerName').textContent = article.author || 'Anonyme';
@@ -127,47 +119,144 @@ function renderArticle(article) {
 }
 
 // ==========================================
+// RENDU CONDITIONNEL DES ZONES D'ACTION
+// ==========================================
+
+function renderOwnerActions(article) {
+  const actionsSection = document.querySelector('.article-actions-section');
+  actionsSection.innerHTML = '';
+  
+  const ownerDiv = document.createElement('div');
+  ownerDiv.className = 'owner-actions';
+  
+  const infoText = document.createElement('p');
+  infoText.className = 'info-text';
+  infoText.innerHTML = '<strong>C\'est votre article</strong><br>Vous ne pouvez pas enchérir sur vos propres articles.';
+  
+  const actionButtons = document.createElement('div');
+  actionButtons.className = 'action-buttons';
+  
+  const editBtn = document.createElement('button');
+  editBtn.className = 'btn-secondary';
+  editBtn.textContent = '✏️ Modifier';
+  editBtn.onclick = () => editArticle(article.id);
+  
+  const deleteBtn = document.createElement('button');
+  deleteBtn.className = 'btn-danger';
+  deleteBtn.textContent = '🗑️ Supprimer';
+  deleteBtn.onclick = () => deleteArticleFromDetail(article.id);
+  
+  actionButtons.appendChild(editBtn);
+  actionButtons.appendChild(deleteBtn);
+  
+  ownerDiv.appendChild(infoText);
+  ownerDiv.appendChild(actionButtons);
+  actionsSection.appendChild(ownerDiv);
+}
+
+function renderAuctionZone(currentPrice) {
+  const actionsSection = document.querySelector('.article-actions-section');
+  actionsSection.innerHTML = '';
+  
+  // Input group pour enchère
+  const bidInputGroup = document.createElement('div');
+  bidInputGroup.className = 'bid-input-group';
+  
+  const bidInput = document.createElement('input');
+  bidInput.type = 'number';
+  bidInput.id = 'bidAmount';
+  bidInput.placeholder = 'Votre enchère';
+  bidInput.step = '0.01';
+  bidInput.min = currentPrice + 0.01;
+  
+  const bidBtn = document.createElement('button');
+  bidBtn.className = 'btn-primary btn-bid';
+  bidBtn.id = 'btnPlaceBid';
+  bidBtn.textContent = 'Placer une enchère';
+  
+  bidInputGroup.appendChild(bidInput);
+  bidInputGroup.appendChild(bidBtn);
+  
+  // Action buttons
+  const actionButtons = document.createElement('div');
+  actionButtons.className = 'action-buttons';
+  
+  const favoriteBtn = document.createElement('button');
+  favoriteBtn.className = 'btn-secondary btn-icon-text';
+  favoriteBtn.id = 'btnAddFavorite';
+  favoriteBtn.textContent = '❤️ Ajouter aux favoris';
+  
+  actionButtons.appendChild(favoriteBtn);
+  
+  actionsSection.appendChild(bidInputGroup);
+  actionsSection.appendChild(actionButtons);
+}
+
+function renderNoAuctionZone() {
+  // Fonction conservée pour compatibilité mais n'est plus utilisée
+  // Vous pouvez la supprimer si vous le souhaitez
+}
+
+// ==========================================
+// HELPER : Libellé de catégorie
+// ==========================================
+
+function getCategoryLabel(category) {
+  const labels = {
+    'electronique': '📱 Électronique',
+    'mode': '👕 Mode',
+    'maison': '🏠 Maison',
+    'sport': '⚽ Sport',
+    'autre': '📦 Autre'
+  };
+  return labels[category] || '📦 Autre';
+}
+
+// ==========================================
 // CHARGER LES IMAGES
 // ==========================================
 
-// Assurez-vous que getPlaceholderImage est accessible dans ce fichier.
-
 async function loadArticleImages(articleId) {
-  try {
-    const data = await getArticleImages(articleId);
-    articleImages = data.images;
-    
-    const mainImageElement = document.getElementById('mainImage');
-    
-    if (articleImages.length > 0) {
-      // CAS 1 : Une ou plusieurs images sont disponibles
-      mainImageElement.src = articleImages[0].url; 
-      
-      // (Logiciel des miniatures ici...)
-    } else {
-  // CAS 2 : AUCUNE image n'est disponible (Utiliser le placeholder)
-  if (currentArticle && currentArticle.title) {
-    mainImageElement.src = getPlaceholderImage(currentArticle.title);
-  } else {
-    // Placeholder de secours (au cas où currentArticle serait mal chargé)
-    mainImageElement.src = getPlaceholderImage(''); 
+  try {
+    const data = await getArticleImages(articleId);
+    articleImages = data.images;
+    
+    const mainImageElement = document.getElementById('mainImage');
+    const thumbnailContainer = document.getElementById('thumbnailImages');
+    
+    if (articleImages.length > 0) {
+      mainImageElement.src = articleImages[0].url;
+      
+      // Miniatures
+      thumbnailContainer.innerHTML = '';
+      articleImages.forEach((img, index) => {
+        const thumb = document.createElement('img');
+        thumb.src = img.url;
+        thumb.alt = `Image ${index + 1}`;
+        thumb.className = 'thumbnail' + (index === 0 ? ' active' : '');
+        thumb.onclick = () => changeMainImage(img.url, index);
+        thumbnailContainer.appendChild(thumb);
+      });
+    } else {
+      if (currentArticle && currentArticle.title) {
+        mainImageElement.src = getPlaceholderImage(currentArticle.title);
+      } else {
+        mainImageElement.src = getPlaceholderImage('');
+      }
+      thumbnailContainer.innerHTML = '';
+    }
+    
+  } catch (error) {
+    console.log('Erreur de chargement des images. Affichage du placeholder.');
+    if (currentArticle && currentArticle.title) {
+      document.getElementById('mainImage').src = getPlaceholderImage(currentArticle.title);
+    }
   }
-}
-    
-  } catch (error) {
-    console.log('Erreur de chargement des images. Affichage du placeholder.');
-    
-    // CAS 3 : Erreur de connexion à la base de données (Utiliser le placeholder)
-    if (currentArticle && currentArticle.title) {
-      document.getElementById('mainImage').src = getPlaceholderImage(currentArticle.title);
-    }
-  }
 }
 
 function changeMainImage(url, index) {
   document.getElementById('mainImage').src = url;
   
-  // Mettre à jour les miniatures actives
   document.querySelectorAll('.thumbnail').forEach((thumb, i) => {
     thumb.classList.toggle('active', i === index);
   });
@@ -185,81 +274,133 @@ function placeBid() {
     return;
   }
   
-  if (bidAmount <= currentArticle.prix_depart) {
-    showNotification('Votre enchère doit être supérieure au prix actuel', 'error');
+  const currentPrice = currentArticle.prix_actuel || currentArticle.prix_depart;
+  if (bidAmount <= currentPrice) {
+    showNotification(`Votre enchère doit être supérieure à ${formatPrice(currentPrice)}`, 'error');
     return;
   }
   
-  // On recharge le wallet par sécurité pour être sûr d'avoir la dernière valeur
   loadWalletAmount();
 
-  if (bidAmount > walletAmount) { // Utilise la variable globale de utils.js
+  if (bidAmount > walletAmount) {
     showNotification('Solde insuffisant. Ajoutez des fonds à votre porte-monnaie.', 'error');
     return;
   }
   
-  // Afficher modal de confirmation
   document.getElementById('confirmBidAmount').textContent = formatPrice(bidAmount);
   document.getElementById('currentBalance').textContent = formatPrice(walletAmount);
   openModal('modalConfirmBid');
 }
 
-function confirmBid() {
+async function confirmBid() {
   const bidAmount = parseFloat(document.getElementById('bidAmount').value);
+  const btn = document.getElementById('btnConfirmBid');
   
-  // ICI C'ÉTAIT LE BUG : On utilise la variable globale chargée correctement
-  // Pas de lecture manuelle erronée avec valeur par défaut 50.00
+  btn.disabled = true;
+  btn.textContent = 'Placement...';
   
-  // Créer l'enchère (simulation visuelle)
-  const user = getCurrentUser();
-  const bid = {
-    amount: bidAmount,
-    user: user ? user.username : 'Moi',
-    timestamp: new Date().toISOString()
-  };
-  
-  bidsHistory.unshift(bid);
-  
-  // Mettre à jour le prix
-  currentArticle.prix_depart = bidAmount;
-  document.getElementById('articlePrice').textContent = formatPrice(bidAmount);
-  
-  // Optionnel : Déduire l'argent (si c'est un achat immédiat ou pour bloquer les fonds)
-  // walletAmount -= bidAmount;
-  // saveWalletAmount();
-  // updateWalletDisplay();
-  
-  renderBidsHistory();
-  closeModal('modalConfirmBid');
-  document.getElementById('bidAmount').value = '';
-  
-  showNotification('Enchère placée avec succès !', 'success');
+  try {
+    const response = await fetch('http://localhost:3000/api/bids', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+      },
+      body: JSON.stringify({
+        articleId: currentArticle.id,
+        amount: bidAmount
+      })
+    });
+    
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.error || 'Erreur lors du placement de l\'enchère');
+    }
+    
+    currentArticle.prix_actuel = bidAmount;
+    document.getElementById('articlePrice').textContent = formatPrice(bidAmount);
+    
+    await loadBidsHistory(currentArticle.id);
+    
+    closeModal('modalConfirmBid');
+    document.getElementById('bidAmount').value = '';
+    
+    showNotification('Enchère placée avec succès ! 🎉', 'success');
+    
+  } catch (error) {
+    showNotification(error.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Confirmer l\'enchère';
+  }
 }
 
 // ==========================================
 // HISTORIQUE DES ENCHÈRES
 // ==========================================
 
+async function loadBidsHistory(articleId) {
+  try {
+    const response = await fetch(`http://localhost:3000/api/bids/article/${articleId}`);
+    const data = await response.json();
+    
+    if (response.ok) {
+      bidsHistory = data.bids;
+      renderBidsHistory();
+    }
+  } catch (error) {
+    console.error('Erreur chargement enchères:', error);
+  }
+}
+
 function renderBidsHistory() {
   const container = document.getElementById('bidsHistory');
+  container.innerHTML = '';
   
   if (bidsHistory.length === 0) {
-    container.innerHTML = '<p class="empty-state">Aucune enchère pour le moment. Soyez le premier !</p>';
+    const emptyState = document.createElement('p');
+    emptyState.className = 'empty-state';
+    emptyState.textContent = 'Aucune enchère pour le moment. Soyez le premier !';
+    container.appendChild(emptyState);
     return;
   }
   
-  container.innerHTML = bidsHistory.map(bid => `
-    <div class="bid-item">
-      <div class="bid-user">
-        <div class="bid-avatar">${bid.user.substring(0, 2).toUpperCase()}</div>
-        <div>
-          <strong>${bid.user}</strong>
-          <p class="text-secondary">${formatRelativeTime(bid.timestamp)}</p>
-        </div>
-      </div>
-      <div class="bid-amount">${formatPrice(bid.amount)}</div>
-    </div>
-  `).join('');
+  bidsHistory.forEach(bid => {
+    const bidItem = document.createElement('div');
+    bidItem.className = 'bid-item';
+    
+    const bidUser = document.createElement('div');
+    bidUser.className = 'bid-user';
+    
+    const bidAvatar = document.createElement('div');
+    bidAvatar.className = 'bid-avatar';
+    bidAvatar.textContent = bid.user.substring(0, 2).toUpperCase();
+    
+    const bidInfo = document.createElement('div');
+    
+    const userName = document.createElement('strong');
+    userName.textContent = bid.user;
+    
+    const bidTime = document.createElement('p');
+    bidTime.className = 'text-secondary';
+    bidTime.textContent = formatRelativeTime(bid.created_at);
+    
+    bidInfo.appendChild(userName);
+    bidInfo.appendChild(bidTime);
+    
+    bidUser.appendChild(bidAvatar);
+    bidUser.appendChild(bidInfo);
+    
+    const bidAmount = document.createElement('div');
+    bidAmount.className = 'bid-amount';
+    bidAmount.textContent = formatPrice(bid.amount);
+    
+    bidItem.appendChild(bidUser);
+    bidItem.appendChild(bidAmount);
+    
+    container.appendChild(bidItem);
+  });
 }
 
 function formatRelativeTime(timestamp) {
@@ -287,7 +428,6 @@ async function loadSimilarArticles() {
   
   try {
     const data = await getAllArticles();
-    // Filtrer pour exclure l'article actuel et prendre 4 articles aléatoires
     const similar = data.articles
       .filter(a => a.id !== currentArticle.id)
       .sort(() => Math.random() - 0.5)
@@ -298,7 +438,11 @@ async function loadSimilarArticles() {
       return;
     }
     
-    container.innerHTML = similar.map(article => createArticleCard(article)).join('');
+    container.innerHTML = '';
+    similar.forEach(article => {
+      const card = createArticleCard(article);
+      container.appendChild(card);
+    });
     
   } catch (error) {
     container.innerHTML = '<p class="error-state">Erreur de chargement</p>';
@@ -307,17 +451,23 @@ async function loadSimilarArticles() {
 
 function createArticleCard(article) {
   const imageUrl = article.image || getPlaceholderImage(article.title);
-
-  return `
-    <div class="article-card" onclick="window.location.href='/article-detail.html?id=${article.id}'">
-      <div class="article-image">
-        <img src="${imageUrl}" alt="${article.title}">
-      </div>
-      </div>
-  `;
+  
+  const card = document.createElement('div');
+  card.className = 'article-card';
+  card.onclick = () => window.location.href = `/article-detail.html?id=${article.id}`;
+  
+  const imageDiv = document.createElement('div');
+  imageDiv.className = 'article-image';
+  
+  const img = document.createElement('img');
+  img.src = imageUrl;
+  img.alt = article.title;
+  
+  imageDiv.appendChild(img);
+  card.appendChild(imageDiv);
+  
+  return card;
 }
-
-
 
 // ==========================================
 // ACTIONS
@@ -341,11 +491,10 @@ async function deleteArticleFromDetail(articleId) {
 
 function addToFavorites() {
   showNotification('Ajouté aux favoris', 'success');
-  document.getElementById('btnAddFavorite').innerHTML = '❤️ Retiré des favoris';
+  document.getElementById('btnAddFavorite').textContent = '❤️ Retiré des favoris';
 }
 
 function incrementViews() {
-  // Simuler l'incrémentation des vues
   const currentViews = parseInt(document.getElementById('viewsCount').textContent);
   document.getElementById('viewsCount').textContent = currentViews + 1;
 }
@@ -355,12 +504,13 @@ function incrementViews() {
 // ==========================================
 
 function updateWalletDisplay() {
-  const user = getCurrentUser();
-  if (!user) return;
+  loadWalletAmount();
   
-  const walletKey = `wallet_${user.id}`;
-  const walletAmount = parseFloat(localStorage.getItem(walletKey)) || 0.00;
-  document.getElementById('walletAmount').textContent = formatPrice(walletAmount);
+  const walletAmountElem = document.getElementById('walletAmount');
+  const walletBalanceElem = document.getElementById('walletBalance');
+  
+  if (walletAmountElem) walletAmountElem.textContent = formatPrice(walletAmount);
+  if (walletBalanceElem) walletBalanceElem.textContent = formatPrice(walletAmount);
 }
 
 // ==========================================
@@ -396,7 +546,6 @@ function closeModal(modalId) {
   document.getElementById(modalId).classList.remove('show');
 }
 
-// Fermer modal en cliquant en dehors
 document.addEventListener('click', (e) => {
   if (e.target.classList.contains('modal')) {
     e.target.classList.remove('show');
